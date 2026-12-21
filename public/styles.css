@@ -25,6 +25,12 @@
   --primary-hover: #2b3d33;
   --warning: #806520;
   --shadow: 0 20px 60px rgba(27, 41, 33, 0.08);
+  --popover: #17231d;
+  --popover-hover: #2a392f;
+  --popover-text: #e7ebe7;
+  --popover-muted: #9ba79f;
+  --popover-line: #35433b;
+  --popover-border: #536159;
 }
 
 :root[data-theme="dark"] {
@@ -54,6 +60,12 @@
   --primary-hover: #e3fa7b;
   --warning: #e2c46e;
   --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  --popover: #111915;
+  --popover-hover: #243329;
+  --popover-text: #e8eee8;
+  --popover-muted: #aab6ad;
+  --popover-line: #34433a;
+  --popover-border: #526259;
 }
 
 * { box-sizing: border-box; }
@@ -288,8 +300,8 @@ textarea { resize: vertical; min-height: 43px; }
   left: 0;
   width: min(410px, 100%);
   overflow: hidden;
-  background: var(--ink);
-  border: 1px solid #536159;
+  background: var(--popover);
+  border: 1px solid var(--popover-border);
   box-shadow: 0 16px 40px rgba(23, 35, 29, 0.25);
 }
 
@@ -299,17 +311,17 @@ textarea { resize: vertical; min-height: 43px; }
   width: 100%;
   gap: 5px 14px;
   padding: 12px 16px;
-  color: #e7ebe7;
+  color: var(--popover-text);
   text-align: left;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #35433b;
+  border-bottom: 1px solid var(--popover-line);
 }
 
 .suggestion:last-child { border-bottom: 0; }
-.suggestion:hover, .suggestion:focus { background: #2a392f; outline: 0; }
+.suggestion:hover, .suggestion:focus { background: var(--popover-hover); outline: 0; }
 .suggestion-call { font: 500 13px "SFMono-Regular", Consolas, monospace; color: var(--acid); }
-.suggestion small { grid-column: 2; color: #9ba79f; font-size: 10px; }
+.suggestion small { grid-column: 2; color: var(--popover-muted); font-size: 10px; }
 .suggestion small b { float: right; font: 9px "SFMono-Regular", Consolas, monospace; color: var(--orange); }
 
 .form-actions {
