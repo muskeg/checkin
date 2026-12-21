@@ -9,9 +9,11 @@ Canadian callsigns autocomplete through the
 [Canada Callsigns API](https://callsigns.k8s.muskegg.com/api/), while local
 contacts and QSOs are persisted in `data/checkin.json`.
 
-Logged locations are plotted with Maidenhead locator coordinates first, then an
-operator-entered city/province/country, and finally a disclosed ISED street
-address. ISED records without a disclosed address are omitted from the map.
+The `/map` page plots logged locations with Maidenhead locator coordinates
+first, then an operator-entered city/province/country, and finally a disclosed
+ISED street address. Address-based records without a city are omitted from the
+map, even when a province is available. ISED records without a disclosed
+address are also omitted.
 
 ## Run
 

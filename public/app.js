@@ -1,5 +1,3 @@
-import { renderLocationMap } from "./map.js";
-
 const form = document.querySelector("#qsoForm");
 const callsignInput = document.querySelector("#callsignInput");
 const suggestions = document.querySelector("#suggestions");
@@ -16,9 +14,6 @@ const qsoList = document.querySelector("#qsoList");
 const emptyState = document.querySelector("#emptyState");
 const themeButton = document.querySelector("#themeButton");
 const themeMeta = document.querySelector('meta[name="theme-color"]');
-const locationMap = document.querySelector("#locationMap");
-const mapStatus = document.querySelector("#mapStatus");
-
 let lookupTimer;
 let lookupController;
 let suggestionRecords = [];
@@ -263,7 +258,6 @@ function renderLogbook() {
       </article>
     `;
   }).join("");
-  renderLocationMap(qsos, locationMap, mapStatus);
 }
 
 async function loadQsos() {

@@ -144,7 +144,9 @@ async function handleApi(request, response, url) {
 }
 
 async function serveStatic(request, response, url) {
-  const pathname = url.pathname === "/" ? "/index.html" : url.pathname;
+  const pathname = url.pathname === "/"
+    ? "/index.html"
+    : ["/map", "/map/"].includes(url.pathname) ? "/map.html" : url.pathname;
   const relative = decodeURIComponent(pathname).replace(/^\/+/, "");
   const filePath = resolve(publicDirectory, relative);
   if (filePath !== publicDirectory && !filePath.startsWith(`${publicDirectory}${sep}`)) {

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f0e8">
+    <meta name="description" content="A map of locations in your amateur radio QSO log.">
+    <title>Checkin — Location map</title>
+    <script>
+      const savedTheme = localStorage.getItem("checkin-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    </script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/map-page.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Checkin home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CHECKIN</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">Logbook</a>
+        <a class="active" href="/map" aria-current="page">Map</a>
+      </nav>
+      <div class="masthead-actions">
+        <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">SIGNALS ON THE MAP</p>
+          <h1>Where the log reaches</h1>
+        </div>
+      </section>
+
+      <section class="location-page" aria-labelledby="locationHeading">
+        <div class="location-heading">
+          <div>
+            <p class="eyebrow">LOGGED CONTACTS</p>
+            <h2 id="locationHeading">Contact locations</h2>
+          </div>
+          <p id="mapStatus" class="map-status" role="status" aria-live="polite">Loading locations…</p>
+        </div>
+        <div id="locationMap" class="location-map" aria-label="Map of logged contact locations"></div>
+        <p class="map-note">Locator first. Otherwise, a city is required for entered location or disclosed ISED address data.</p>
+      </section>
+      <p id="mapError" class="page-message error" role="status" aria-live="polite" hidden></p>
+    </main>
+
+    <footer>
+      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
+      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+    </footer>
+  </body>
+</html>

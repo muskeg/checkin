@@ -115,12 +115,22 @@ button { cursor: pointer; }
   font-size: 13px;
 }
 
-.masthead > p {
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-nav a {
   color: var(--muted);
   font: 12px "SFMono-Regular", Consolas, monospace;
   letter-spacing: 0.08em;
+  text-decoration: none;
   text-transform: uppercase;
 }
+
+.site-nav a:hover, .site-nav a.active { color: var(--ink); }
+.site-nav a.active { border-bottom: 1px solid currentColor; }
 
 .masthead-actions { display: flex; justify-self: end; align-items: center; gap: 24px; }
 
@@ -367,8 +377,8 @@ textarea { resize: vertical; min-height: 43px; }
 .logbook-heading h2 { margin: 0; }
 .logbook-heading > p { margin-bottom: 4px; color: var(--muted); font: 11px "SFMono-Regular", Consolas, monospace; }
 
-.location-section {
-  margin-bottom: 38px;
+.location-page {
+  margin: 0 0 90px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -394,6 +404,8 @@ textarea { resize: vertical; min-height: 43px; }
 
 .leaflet-popup-content strong { display: block; margin-bottom: 4px; font-family: "SFMono-Regular", Consolas, monospace; }
 .leaflet-container { color: #17231d; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+.page-message { margin: -60px 0 90px; text-align: center; }
+.page-message.error { color: var(--red); }
 
 .qso-list { border-top: 1px solid var(--line); }
 
@@ -441,8 +453,8 @@ footer a { color: var(--acid); }
 [hidden] { display: none !important; }
 
 @media (max-width: 800px) {
-  .masthead { grid-template-columns: 1fr auto; }
-  .masthead > p { display: none; }
+  .masthead { grid-template-columns: auto 1fr auto; gap: 16px; }
+  .site-nav { justify-self: center; gap: 16px; }
   .intro { align-items: start; flex-direction: column; padding-top: 50px; gap: 20px; }
   .mode-row { align-items: stretch; flex-direction: column; }
   .field-grid, .essentials, .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -457,6 +469,7 @@ footer a { color: var(--acid); }
   main { width: min(100% - 24px, 1160px); }
   .masthead { height: 64px; padding: 0 14px; }
   .masthead-actions { gap: 14px; }
+  .site-nav a { font-size: 10px; }
   .theme-label { display: none; }
   .intro { padding: 36px 2px 30px; }
   .mode-row, .form-section, .net-panel { padding-left: 20px; padding-right: 20px; }

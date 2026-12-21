@@ -91,12 +91,19 @@ async function geocode(query) {
   return coordinates;
 }
 
-function targetForQso(qso) {
-  if (Object.hasOwn(qso, "mapLocation")) return qso.mapLocation;
+export function targetForQso(qso) {
+  if (Object.hasOwn(qso, "mapLocation")) {
+    const target = qso.mapLocation;
+    if (!target || target.source === "locator") return target;
+    return String(target.query || "").split(",").some((part) => part.trim()) &&
+      String(qso.city || "").trim()
+      ? target
+      : null;
+  }
   if (qso.gridLocator) {
     return { source: "locator", locator: qso.gridLocator, label: `Locator ${qso.gridLocator.toUpperCase()}` };
   }
-  if (qso.address &&
+  if (qso.city && qso.address &&
       !/^(address not disclosed|not disclosed|undisclosed|withheld|private|not available|n\/a)$/i.test(qso.address.trim())) {
     const query = [qso.address, qso.city, qso.province, qso.postalCode, qso.country]
       .filter(Boolean).join(", ");

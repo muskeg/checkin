@@ -129,4 +129,13 @@ test("ISED map locations require a disclosed address", () => {
     address: "Address not disclosed",
     city: "Halifax",
   }), null);
+  assert.equal(resolveMapLocation({
+    province: "NS",
+    country: "Canada",
+  }), null);
+  assert.equal(resolveMapLocation({}, {
+    address: "123 Main Street",
+    province: "NS",
+    country: "Canada",
+  }), null);
 });
