@@ -498,6 +498,17 @@ textarea { resize: vertical; min-height: 43px; }
 .notes-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .notes-status { color: var(--muted); font: 10px "SFMono-Regular", Consolas, monospace; }
 .operator-notes .secondary-button { min-height: 38px; padding-inline: 14px; }
+.operator-actions { display: flex; align-items: center; gap: 14px; }
+.danger-text-button {
+  padding: 8px 0;
+  color: var(--red);
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.danger-text-button:disabled { cursor: wait; opacity: .6; }
 
 .qso-list { border-top: 1px solid var(--line); }
 
@@ -523,6 +534,30 @@ textarea { resize: vertical; min-height: 43px; }
 .net-tag { color: #4f4100; background: var(--acid); }
 .delete-button { width: 30px; height: 30px; color: #9ba099; background: none; border: 0; font-size: 21px; }
 .delete-button:hover { color: var(--red); }
+
+.confirmation-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+.confirmation-dialog::backdrop { background: rgba(8, 13, 10, .58); backdrop-filter: blur(3px); }
+.confirmation-dialog form { padding: 30px; }
+.confirmation-dialog h2 { margin-bottom: 16px; font-size: 30px; }
+.confirmation-message { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.confirmation-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+.danger-button {
+  min-height: 46px;
+  padding: 0 20px;
+  color: #fff;
+  background: var(--red);
+  border: 1px solid var(--red);
+  font-size: 12px;
+  font-weight: 600;
+}
+.danger-button:hover { filter: brightness(.92); }
 
 .empty-state { padding: 58px 20px; color: var(--muted); text-align: center; border-bottom: 1px solid var(--line); }
 .empty-state > span { color: var(--green); font-size: 24px; }
@@ -587,6 +622,10 @@ footer a { color: var(--acid); }
   .operator-card { padding: 22px; }
   .operator-facts { grid-template-columns: 1fr; }
   .operator-history { margin-inline: -22px; padding-inline: 22px; }
+  .notes-actions { align-items: stretch; flex-direction: column; }
+  .operator-actions { justify-content: space-between; }
+  .confirmation-dialog form { padding: 24px; }
+  .confirmation-actions { align-items: stretch; flex-direction: column-reverse; }
   .map-page .location-page { border-inline: 0; }
   .location-heading { align-items: stretch; flex-direction: column; padding: 22px 20px; }
   .map-note { padding-inline: 20px; }

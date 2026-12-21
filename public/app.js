@@ -1,3 +1,5 @@
+import { confirmDestructiveAction } from "./confirmation-dialog.js";
+
 const form = document.querySelector("#qsoForm");
 const callsignInput = document.querySelector("#callsignInput");
 const suggestions = document.querySelector("#suggestions");
@@ -342,9 +344,17 @@ themeButton.addEventListener("click", () => {
 document.querySelectorAll(".segment").forEach((button) =>
   button.addEventListener("click", () => setMode(button.dataset.mode)),
 );
-qsoList.addEventListener("click", (event) => {
+qsoList.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-delete]");
-  if (button && confirm("Delete this log entry?")) deleteQso(button.dataset.delete);
+  if (!button) return;
+  const qso = qsos.find((entry) => entry.id === button.dataset.delete);
+  const subject = qso?.callsign ? ` for ${qso.callsign}` : "";
+  const confirmed = await confirmDestructiveAction({
+    title: "Delete this log entry?",
+    message: `The log entry${subject} will be permanently deleted. This cannot be undone.`,
+    confirmLabel: "Delete log entry",
+  });
+  if (confirmed) deleteQso(button.dataset.delete);
 });
 document.addEventListener("click", (event) => {
   if (!suggestions.contains(event.target) && event.target !== callsignInput) hideSuggestions();

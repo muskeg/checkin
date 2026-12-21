@@ -1,3 +1,5 @@
+import { confirmDestructiveAction } from "./confirmation-dialog.js";
+
 const list = document.querySelector("#directoryList");
 const emptyState = document.querySelector("#directoryEmpty");
 const status = document.querySelector("#directoryStatus");
@@ -79,7 +81,10 @@ function render() {
           </label>
           <div class="notes-actions">
             <span class="notes-status" role="status" aria-live="polite"></span>
-            <button class="secondary-button" type="submit">Save note</button>
+            <div class="operator-actions">
+              <button class="danger-text-button" type="button" data-delete-contact>Delete entry</button>
+              <button class="secondary-button" type="submit">Save note</button>
+            </div>
           </div>
         </form>
       </article>
@@ -116,13 +121,46 @@ async function loadDirectory() {
 }
 
 search.addEventListener("input", render);
+list.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-delete-contact]");
+  if (!button) return;
+  const card = button.closest(".operator-card");
+  const contact = contacts.find((entry) => entry.callsign === card.dataset.callsign);
+  if (!contact) return;
+
+  const logSummary = contact.qsoCount === 1
+    ? "its associated log entry"
+    : `all ${contact.qsoCount} associated log entries`;
+  const confirmed = await confirmDestructiveAction({
+    title: `Delete ${contact.callsign}?`,
+    message: `This will permanently delete the directory entry and ${logSummary}. This cannot be undone.`,
+    confirmLabel: "Delete entry and logs",
+  });
+  if (!confirmed) return;
+
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/contacts/${encodeURIComponent(contact.callsign)}`, {
+      method: "DELETE",
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Directory entry could not be deleted.");
+    contacts = contacts.filter((entry) => entry.callsign !== contact.callsign);
+    errorMessage.hidden = true;
+    render();
+  } catch (error) {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+    button.disabled = false;
+  }
+});
 list.addEventListener("submit", async (event) => {
   const form = event.target.closest(".operator-notes");
   if (!form) return;
   event.preventDefault();
   const card = form.closest(".operator-card");
   const statusLine = form.querySelector(".notes-status");
-  const button = form.querySelector("button");
+  const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   statusLine.textContent = "Saving…";
   try {

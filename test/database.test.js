@@ -119,6 +119,41 @@ test("contact notes can be saved, cleared, and are kept across contact updates",
   assert.equal(database.findContact("VA1AA").personalNotes, undefined);
 });
 
+test("deleting a contact removes all of its QSO logs", () => {
+  const database = testDatabase();
+  const first = database.createQso({
+    occurredAt: "2026-12-21T01:30:00.000Z",
+    callsign: "VA1AA",
+  });
+  database.createQso({
+    occurredAt: "2026-12-21T01:45:00.000Z",
+    callsign: "va1aa",
+  });
+  const other = database.createQso({
+    occurredAt: "2026-12-21T02:00:00.000Z",
+    callsign: "VE1BB",
+  });
+
+  const result = database.deleteContact("va1aa");
+
+  assert.equal(result.contact.callsign, "VA1AA");
+  assert.equal(result.deletedQsoCount, 2);
+  assert.equal(database.findContact("VA1AA"), null);
+  assert.deepEqual(database.listQsos().map((qso) => qso.id), [other.id]);
+  assert.notEqual(first.id, other.id);
+});
+
+test("deleting an unknown contact does not change saved data", () => {
+  const database = testDatabase();
+  const qso = database.createQso({
+    occurredAt: "2026-12-21T01:30:00.000Z",
+    callsign: "VA1AA",
+  });
+
+  assert.equal(database.deleteContact("VE1BB"), null);
+  assert.equal(database.listQsos()[0].id, qso.id);
+});
+
 test("map locations prefer locator, then custom location, then disclosed ISED data", () => {
   const directory = {
     address: "123 Main Street",

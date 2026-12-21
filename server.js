@@ -100,6 +100,15 @@ async function handleApi(request, response, url) {
     return sendJson(response, 200, { records: database.listContacts() });
   }
 
+  const contactDeleteMatch = request.method === "DELETE" &&
+    url.pathname.match(/^\/api\/contacts\/([^/]+)$/);
+  if (contactDeleteMatch) {
+    const result = database.deleteContact(decodeURIComponent(contactDeleteMatch[1]));
+    return sendJson(response, result ? 200 : 404, result
+      ? { deleted: true, deletedQsoCount: result.deletedQsoCount }
+      : { error: "Contact not found" });
+  }
+
   const noteMatch = request.method === "PATCH" &&
     url.pathname.match(/^\/api\/contacts\/([^/]+)\/notes$/);
   if (noteMatch) {

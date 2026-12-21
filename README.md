@@ -19,6 +19,8 @@ The `/directory` page builds an operator card for every logged callsign.
 Directory details are refreshed from ISED whenever the page is opened, and
 official values take precedence over custom values. Personal notes remain
 server-local and can be edited on each card without changing ISED data.
+Deleting an operator from the directory also deletes all of that operator's
+log entries after confirmation.
 
 ## Run
 
