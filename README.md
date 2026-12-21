@@ -15,6 +15,11 @@ ISED street address. Address-based records without a city are omitted from the
 map, even when a province is available. ISED records without a disclosed
 address are also omitted.
 
+The `/directory` page builds an operator card for every logged callsign.
+Directory details are refreshed from ISED whenever the page is opened, and
+official values take precedence over custom values. Personal notes remain
+server-local and can be edited on each card without changing ISED data.
+
 ## Run
 
 ```bash
@@ -107,5 +112,6 @@ npm test
 ## Data shape
 
 `POST /api/qsos` accepts a valid ISO `occurredAt` and optional QSO fields. When a
-callsign is present, the server looks it up in ISED and upserts a local contact,
-preserving values entered by the operator. QSOs without a callsign are supported.
+callsign is present, the server looks it up in ISED and upserts a local contact.
+ISED values take precedence for operator details, while personal notes remain
+local. QSOs without a callsign are supported.

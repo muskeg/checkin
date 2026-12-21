@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Database } from "./lib/database.js";
+import { Database, mergeContactWithISED } from "./lib/database.js";
 import { lookupCallsign, searchCallsigns } from "./lib/callsigns.js";
 import { resolveMapLocation } from "./lib/locations.js";
 
@@ -72,9 +72,12 @@ async function handleApi(request, response, url) {
       warning = "ISED lookup is unavailable. Local records are still searchable.";
     }
 
-    const records = new Map(remote.map((record) => [record.callsign, { ...record, source: "ISED" }]));
-    for (const record of local) {
-      records.set(record.callsign, record);
+    const records = new Map(local.map((record) => [record.callsign, { ...record, source: "local" }]));
+    for (const record of remote) {
+      records.set(record.callsign, {
+        ...mergeContactWithISED(records.get(record.callsign) || {}, record),
+        source: "ISED",
+      });
     }
     return sendJson(response, 200, {
       records: [...records.values()]
@@ -97,6 +100,58 @@ async function handleApi(request, response, url) {
     return sendJson(response, 200, { records: database.listContacts() });
   }
 
+  const noteMatch = request.method === "PATCH" &&
+    url.pathname.match(/^\/api\/contacts\/([^/]+)\/notes$/);
+  if (noteMatch) {
+    const input = await readJson(request);
+    if (typeof input.personalNotes !== "string") {
+      const error = new TypeError("personalNotes must be a string");
+      error.status = 400;
+      throw error;
+    }
+    if (input.personalNotes.length > 4_000) {
+      const error = new TypeError("personalNotes must be 4,000 characters or fewer");
+      error.status = 400;
+      throw error;
+    }
+    const contact = database.updateContactNotes(
+      decodeURIComponent(noteMatch[1]),
+      input.personalNotes,
+    );
+    return sendJson(response, contact ? 200 : 404, contact
+      ? { contact }
+      : { error: "Contact not found" });
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/directory") {
+    const qsos = database.listQsos();
+    const contacts = database.listContacts();
+    let warning = null;
+    const records = await Promise.all(contacts.map(async (contact) => {
+      const matchingQsos = qsos.filter((qso) => qso.contactId === contact.id);
+      let record = contact;
+      let source = "local";
+      try {
+        const directory = await lookupCallsign(contact.callsign);
+        if (directory) {
+          record = mergeContactWithISED(contact, directory);
+          source = "ISED";
+        }
+      } catch (error) {
+        console.error(error);
+        warning = "Some ISED details could not be refreshed. Saved details are shown instead.";
+      }
+      return {
+        ...record,
+        source,
+        qsoCount: matchingQsos.length,
+        firstLoggedAt: matchingQsos.at(-1)?.occurredAt || null,
+        lastLoggedAt: matchingQsos[0]?.occurredAt || null,
+      };
+    }));
+    return sendJson(response, 200, { records, warning });
+  }
+
   if (request.method === "GET" && url.pathname === "/api/qsos") {
     return sendJson(response, 200, { records: database.listQsos() });
   }
@@ -111,18 +166,7 @@ async function handleApi(request, response, url) {
       try {
         directory = await lookupCallsign(callsign);
         if (directory) {
-          Object.assign(
-            input,
-            Object.fromEntries(
-              Object.entries(directory).filter(([key]) =>
-                ["firstName", "surname", "address", "postalCode", "clubName", "country"].includes(key) &&
-                !String(input[key] || "").trim(),
-              ),
-            ),
-          );
-          if (!input.name) input.name = directory.name;
-          if (!input.city) input.city = directory.city;
-          if (!input.province) input.province = directory.province;
+          Object.assign(input, mergeContactWithISED(input, directory));
         }
       } catch (error) {
         console.error(error);
@@ -146,7 +190,11 @@ async function handleApi(request, response, url) {
 async function serveStatic(request, response, url) {
   const pathname = url.pathname === "/"
     ? "/index.html"
-    : ["/map", "/map/"].includes(url.pathname) ? "/map.html" : url.pathname;
+    : ["/map", "/map/"].includes(url.pathname)
+      ? "/map.html"
+      : ["/directory", "/directory/"].includes(url.pathname)
+        ? "/directory.html"
+        : url.pathname;
   const relative = decodeURIComponent(pathname).replace(/^\/+/, "");
   const filePath = resolve(publicDirectory, relative);
   if (filePath !== publicDirectory && !filePath.startsWith(`${publicDirectory}${sep}`)) {

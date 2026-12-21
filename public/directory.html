@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f0e8">
+    <meta name="description" content="A directory of operators in your amateur radio QSO log.">
+    <title>Checkin — Callsign directory</title>
+    <script>
+      const savedTheme = localStorage.getItem("checkin-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    </script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/directory-page.js"></script>
+  </head>
+  <body class="directory-page">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Checkin home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CHECKIN</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">Logbook</a>
+        <a href="/map">Map</a>
+        <a class="active" href="/directory" aria-current="page">Directory</a>
+      </nav>
+      <div class="masthead-actions">
+        <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">CALLSIGN DIRECTORY</p>
+          <h1>The people in the log</h1>
+        </div>
+        <p class="intro-copy">Official ISED details are shown when available. Your personal notes stay private to this server.</p>
+      </section>
+
+      <section class="directory-panel" aria-labelledby="directoryHeading">
+        <div class="directory-toolbar">
+          <div>
+            <p class="eyebrow">LOGGED OPERATORS</p>
+            <h2 id="directoryHeading">Operator cards</h2>
+          </div>
+          <label class="directory-search">
+            Search directory
+            <input id="directorySearch" type="search" placeholder="Callsign, name, location…">
+          </label>
+        </div>
+        <p id="directoryStatus" class="directory-status" role="status" aria-live="polite">Loading the directory…</p>
+        <div id="directoryList" class="directory-grid"></div>
+        <div id="directoryEmpty" class="empty-state" hidden>
+          <span aria-hidden="true">◎</span>
+          <p>No logged callsigns yet.</p>
+          <small>Contacts appear here as soon as you log their callsign.</small>
+        </div>
+      </section>
+      <p id="directoryError" class="page-message error" role="status" aria-live="polite" hidden></p>
+    </main>
+
+    <footer>
+      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
+      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+    </footer>
+  </body>
+</html>

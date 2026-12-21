@@ -3,7 +3,7 @@ import { afterEach, test } from "node:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { Database, contactFromISED } from "../lib/database.js";
+import { Database, contactFromISED, mergeContactWithISED } from "../lib/database.js";
 import { resolveMapLocation } from "../lib/locations.js";
 
 const directories = [];
@@ -84,6 +84,39 @@ test("ISED records are converted into contact fields", () => {
       country: "Canada",
     },
   );
+});
+
+test("ISED contact details override custom values but preserve personal notes", () => {
+  const merged = mergeContactWithISED({
+    callsign: "VA1AA",
+    name: "Custom Name",
+    city: "Custom City",
+    gridLocator: "FN85",
+    personalNotes: "Met at the winter net",
+  }, {
+    callsign: "VA1AA",
+    name: "Official Name",
+    city: "Halifax",
+    province: "NS",
+    country: "Canada",
+  });
+
+  assert.equal(merged.name, "Official Name");
+  assert.equal(merged.city, "Halifax");
+  assert.equal(merged.province, "NS");
+  assert.equal(merged.gridLocator, "FN85");
+  assert.equal(merged.personalNotes, "Met at the winter net");
+});
+
+test("contact notes can be saved, cleared, and are kept across contact updates", () => {
+  const database = testDatabase();
+  database.upsertContact({ callsign: "VA1AA", name: "Official Name" });
+  database.updateContactNotes("va1aa", "Prefers CW");
+  database.upsertContact({ callsign: "VA1AA", city: "Halifax" });
+
+  assert.equal(database.findContact("VA1AA").personalNotes, "Prefers CW");
+  database.updateContactNotes("VA1AA", "");
+  assert.equal(database.findContact("VA1AA").personalNotes, undefined);
 });
 
 test("map locations prefer locator, then custom location, then disclosed ISED data", () => {
