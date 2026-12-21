@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Database, contactFromISED } from "../lib/database.js";
+import { resolveMapLocation } from "../lib/locations.js";
 
 const directories = [];
 
@@ -83,4 +84,49 @@ test("ISED records are converted into contact fields", () => {
       country: "Canada",
     },
   );
+});
+
+test("map locations prefer locator, then custom location, then disclosed ISED data", () => {
+  const directory = {
+    address: "123 Main Street",
+    city: "Halifax",
+    province: "NS",
+    postalCode: "B3H 1A1",
+    country: "Canada",
+  };
+
+  assert.deepEqual(resolveMapLocation({
+    gridLocator: "fn84",
+    city: "Custom City",
+  }, directory), {
+    source: "locator",
+    locator: "fn84",
+    label: "Locator FN84",
+  });
+  assert.deepEqual(resolveMapLocation({
+    city: "Custom City",
+    province: "NB",
+    country: "Canada",
+  }, directory), {
+    source: "custom",
+    query: "Custom City, NB, Canada",
+    label: "Custom City · NB · Canada",
+  });
+  assert.deepEqual(resolveMapLocation({}, directory), {
+    source: "ISED",
+    query: "123 Main Street, Halifax, NS, B3H 1A1, Canada",
+    label: "Halifax · NS · Canada",
+  });
+});
+
+test("ISED map locations require a disclosed address", () => {
+  assert.equal(resolveMapLocation({}, {
+    city: "Halifax",
+    province: "NS",
+    country: "Canada",
+  }), null);
+  assert.equal(resolveMapLocation({}, {
+    address: "Address not disclosed",
+    city: "Halifax",
+  }), null);
 });

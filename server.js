@@ -4,6 +4,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Database } from "./lib/database.js";
 import { lookupCallsign, searchCallsigns } from "./lib/callsigns.js";
+import { resolveMapLocation } from "./lib/locations.js";
 
 const publicDirectory = resolve(fileURLToPath(new URL("./public", import.meta.url)));
 const database = new Database();
@@ -102,11 +103,13 @@ async function handleApi(request, response, url) {
 
   if (request.method === "POST" && url.pathname === "/api/qsos") {
     const input = await readJson(request);
+    const submitted = { ...input };
     const callsign = typeof input.callsign === "string" ? input.callsign.trim().toUpperCase() : "";
+    let directory = null;
     let warning = null;
     if (callsign) {
       try {
-        const directory = await lookupCallsign(callsign);
+        directory = await lookupCallsign(callsign);
         if (directory) {
           Object.assign(
             input,
@@ -126,6 +129,7 @@ async function handleApi(request, response, url) {
         warning = "The QSO was saved, but ISED contact details could not be checked.";
       }
     }
+    input.mapLocation = resolveMapLocation(submitted, directory);
     const qso = database.createQso(input);
     return sendJson(response, 201, { qso, warning });
   }

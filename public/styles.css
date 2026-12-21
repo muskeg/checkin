@@ -355,6 +355,34 @@ textarea { resize: vertical; min-height: 43px; }
 .logbook-heading h2 { margin: 0; }
 .logbook-heading > p { margin-bottom: 4px; color: var(--muted); font: 11px "SFMono-Regular", Consolas, monospace; }
 
+.location-section {
+  margin-bottom: 38px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.location-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
+  padding: 26px 28px 22px;
+}
+
+.location-heading h2 { margin: 0; font-size: 25px; }
+.map-status { margin: 0 0 3px; color: var(--muted); font: 10px "SFMono-Regular", Consolas, monospace; }
+.location-map { min-height: 390px; background: var(--control); }
+.map-note {
+  margin: 0;
+  padding: 13px 28px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font: 10px/1.5 "SFMono-Regular", Consolas, monospace;
+}
+
+.leaflet-popup-content strong { display: block; margin-bottom: 4px; font-family: "SFMono-Regular", Consolas, monospace; }
+.leaflet-container { color: #17231d; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+
 .qso-list { border-top: 1px solid var(--line); }
 
 .qso-card {
@@ -410,6 +438,7 @@ footer a { color: var(--acid); }
   .qso-card { grid-template-columns: 105px 1fr 30px; gap: 16px; }
   .qso-meta { display: none; }
   .form-actions { padding-left: 32px; }
+  .location-map { min-height: 330px; }
 }
 
 @media (max-width: 520px) {
@@ -429,5 +458,8 @@ footer a { color: var(--acid); }
   .qso-card { grid-template-columns: 80px 1fr 28px; }
   .qso-time span { font-size: 9px; }
   .callsign-line { flex-wrap: wrap; }
+  .location-heading { align-items: stretch; flex-direction: column; padding: 22px 20px; }
+  .map-note { padding-inline: 20px; }
+  .location-map { min-height: 290px; }
   footer { flex-direction: column; }
 }

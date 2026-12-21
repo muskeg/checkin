@@ -38,7 +38,6 @@
           <p class="eyebrow">LOCAL QSO DESK</p>
           <h1>Who’s on the air?</h1>
         </div>
-        <p class="intro-copy">Start with a time. Add as much—or as little—as you know.</p>
       </section>
 
       <section class="workspace" aria-labelledby="loggerTitle">
@@ -164,6 +163,17 @@
           </div>
           <p><strong id="qsoCount">0</strong> entries <span aria-hidden="true">·</span> stored on this server</p>
         </div>
+        <section class="location-section" aria-labelledby="locationHeading">
+          <div class="location-heading">
+            <div>
+              <p class="eyebrow">SIGNALS ON THE MAP</p>
+              <h2 id="locationHeading">Where the log reaches</h2>
+            </div>
+            <p id="mapStatus" class="map-status" role="status" aria-live="polite">Loading locations…</p>
+          </div>
+          <div id="locationMap" class="location-map" aria-label="Map of logged contact locations"></div>
+          <p class="map-note">Locator first. Otherwise, an entered location is used, then disclosed ISED address data.</p>
+        </section>
         <div id="qsoList" class="qso-list"></div>
         <div id="emptyState" class="empty-state">
           <span aria-hidden="true">◎</span>
