@@ -18,6 +18,68 @@ npm start
 Open <http://localhost:3000>. Node.js 20 or newer is required. No install step
 or third-party runtime packages are needed.
 
+The app exposes `GET /healthz` and `GET /readyz` for container and Kubernetes
+health checks.
+
+## Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:3000>. Compose stores the JSON database in the
+`checkin-data` named volume, so stopping or recreating the container does not
+remove saved records. Set `PORT` to change the host port and set
+`CALLSIGNS_API_BASE` to override the callsign service.
+
+Useful commands:
+
+```bash
+docker compose logs -f
+docker compose down
+```
+
+`docker compose down -v` also deletes the saved records.
+
+## Container image
+
+The CI workflow runs tests, builds the Docker image, and smoke-tests its health
+endpoint for every pull request and push to `main`. Pushes to `main` and `v*`
+tags publish multi-architecture `linux/amd64` and `linux/arm64` images to
+`ghcr.io/muskeg/checkin`.
+
+To build locally:
+
+```bash
+docker build -t ghcr.io/muskeg/checkin:local .
+```
+
+## Kubernetes
+
+The Kustomize deployment creates a dedicated namespace, a single-replica
+deployment, a persistent volume claim, a `ConfigMap`, and a `ClusterIP`
+service. The JSON database requires a single writer, so the deployment uses a
+`Recreate` rollout strategy and a `ReadWriteOnce` volume.
+
+```bash
+kubectl apply -k deploy/kubernetes
+kubectl -n checkin rollout status deployment/checkin
+kubectl -n checkin port-forward service/checkin 3000:80
+```
+
+Open <http://localhost:3000>. For production ingress, TLS, or gateway exposure,
+route traffic to the `checkin` service on port `80`. To deploy an image other
+than `latest`, set the image in the Kustomize overlay or run:
+
+```bash
+cd deploy/kubernetes
+kustomize edit set image ghcr.io/muskeg/checkin=ghcr.io/muskeg/checkin:<tag>
+kubectl apply -k .
+```
+
+If the GitHub package is private, create an image pull secret in the `checkin`
+namespace and add it to the deployment's `imagePullSecrets`.
+
 ## Configuration
 
 | Variable | Default | Purpose |

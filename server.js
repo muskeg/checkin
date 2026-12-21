@@ -162,13 +162,30 @@ async function serveStatic(request, response, url) {
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
-    if (url.pathname.startsWith("/api/")) await handleApi(request, response, url);
-    else await serveStatic(request, response, url);
+    if (request.method === "GET" && (url.pathname === "/healthz" || url.pathname === "/readyz")) {
+      sendJson(response, 200, { status: "ok" });
+    } else if (url.pathname.startsWith("/api/")) {
+      await handleApi(request, response, url);
+    } else {
+      await serveStatic(request, response, url);
+    }
   } catch (error) {
     routeError(response, error);
   }
 });
 
-server.listen(port, () => {
-  console.log(`Checkin is listening on http://localhost:${port}`);
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Checkin is listening on http://0.0.0.0:${port}`);
 });
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    console.log(`Received ${signal}; shutting down.`);
+    server.close((error) => {
+      if (error) {
+        console.error(error);
+        process.exitCode = 1;
+      }
+    });
+  });
+}

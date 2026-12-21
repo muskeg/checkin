@@ -1,0 +1,25 @@
+services:
+  checkin:
+    build:
+      context: .
+    image: checkin:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      DATA_FILE: /app/data/checkin.json
+      CALLSIGNS_API_BASE: "${CALLSIGNS_API_BASE:-https://callsigns.k8s.muskegg.com/api/}"
+    volumes:
+      - checkin-data:/app/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+
+volumes:
+  checkin-data:
