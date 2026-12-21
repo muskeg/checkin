@@ -12,6 +12,8 @@ const netLockNote = document.querySelector("#netLockNote");
 const modeDescription = document.querySelector("#modeDescription");
 const qsoList = document.querySelector("#qsoList");
 const emptyState = document.querySelector("#emptyState");
+const themeButton = document.querySelector("#themeButton");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
 
 let lookupTimer;
 let lookupController;
@@ -19,6 +21,20 @@ let suggestionRecords = [];
 let qsos = [];
 let currentMode = "free";
 let netLocked = false;
+
+function syncThemeControl() {
+  const isDark = document.documentElement.dataset.theme === "dark";
+  themeButton.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeButton.querySelector(".theme-icon").textContent = isDark ? "☀" : "☾";
+  themeButton.querySelector(".theme-label").textContent = isDark ? "Light" : "Dark";
+  themeMeta.content = isDark ? "#0e1511" : "#f3f0e8";
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("checkin-theme", theme);
+  syncThemeControl();
+}
 
 function localDateTimeValue(date = new Date()) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -321,6 +337,9 @@ document.querySelector("#clearButton").addEventListener("click", () => {
 });
 lockNetButton.addEventListener("click", toggleNetLock);
 document.querySelector("#exportButton").addEventListener("click", exportAdif);
+themeButton.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
 document.querySelectorAll(".segment").forEach((button) =>
   button.addEventListener("click", () => setMode(button.dataset.mode)),
 );
@@ -333,4 +352,5 @@ document.addEventListener("click", (event) => {
 });
 
 setCurrentTimestamp();
+syncThemeControl();
 loadQsos();

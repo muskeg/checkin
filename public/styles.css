@@ -1,14 +1,59 @@
 :root {
+  color-scheme: light;
   --ink: #17231d;
   --muted: #6f776f;
   --paper: #f3f0e8;
-  --white: #fffefa;
+  --surface: #fffefa;
   --line: #d3d5ca;
   --acid: #d9f45f;
   --orange: #e66e3f;
   --green: #315d45;
   --red: #b94b3d;
+  --control: #e9e8e1;
+  --net: #eef6c9;
+  --net-border: #c9d47f;
+  --net-note: #54612b;
+  --label: #4f5a53;
+  --input-line: #acb2a8;
+  --placeholder: #acb1a8;
+  --actions: #f8f7f2;
+  --tag: #dceadb;
+  --footer: #17231d;
+  --footer-text: #a7b1aa;
+  --primary: #17231d;
+  --primary-text: #fffefa;
+  --primary-hover: #2b3d33;
+  --warning: #806520;
   --shadow: 0 20px 60px rgba(27, 41, 33, 0.08);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8eee8;
+  --muted: #a0aaa2;
+  --paper: #0e1511;
+  --surface: #161e19;
+  --line: #354039;
+  --acid: #cce955;
+  --orange: #ff8a5b;
+  --green: #9bc9a8;
+  --red: #ff8d7f;
+  --control: #242e28;
+  --net: #202c19;
+  --net-border: #465931;
+  --net-note: #b8c98a;
+  --label: #b6c0b8;
+  --input-line: #58645c;
+  --placeholder: #727e76;
+  --actions: #121a15;
+  --tag: #263b2d;
+  --footer: #080d0a;
+  --footer-text: #8f9c93;
+  --primary: #d9f45f;
+  --primary-text: #17231d;
+  --primary-hover: #e3fa7b;
+  --warning: #e2c46e;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
 
 * { box-sizing: border-box; }
@@ -65,7 +110,22 @@ button { cursor: pointer; }
   text-transform: uppercase;
 }
 
-.masthead .text-button { justify-self: end; }
+.masthead-actions { display: flex; justify-self: end; align-items: center; gap: 24px; }
+
+.theme-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font: 10px "SFMono-Regular", Consolas, monospace;
+}
+
+.theme-button:hover { color: var(--ink); border-color: var(--ink); }
+.theme-icon { font-size: 14px; line-height: 1; }
 
 main { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
 
@@ -105,7 +165,7 @@ h2 {
 
 .workspace {
   overflow: visible;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
@@ -126,7 +186,7 @@ h2 {
 .segmented {
   display: flex;
   padding: 3px;
-  background: #e9e8e1;
+  background: var(--control);
   border-radius: 100px;
 }
 
@@ -141,19 +201,19 @@ h2 {
   font-weight: 600;
 }
 
-.segment.active { color: var(--white); background: var(--ink); }
+.segment.active { color: var(--primary-text); background: var(--primary); }
 
 .net-panel {
   padding: 28px 32px 30px 78px;
-  background: #eef6c9;
-  border-bottom: 1px solid #c9d47f;
+  background: var(--net);
+  border-bottom: 1px solid var(--net-border);
 }
 
-.net-panel.locked { background: var(--acid); }
+.net-panel.locked { background: color-mix(in srgb, var(--net) 65%, var(--acid)); }
 .net-heading { display: flex; justify-content: space-between; gap: 30px; align-items: start; }
 .net-heading h2 { margin-bottom: 22px; font-size: 25px; }
 .net-grid { grid-template-columns: 1.4fr 1fr .6fr .6fr !important; }
-.lock-note { margin: 16px 0 0; color: #54612b; font: 11px/1.5 "SFMono-Regular", Consolas, monospace; }
+.lock-note { margin: 16px 0 0; color: var(--net-note); font: 11px/1.5 "SFMono-Regular", Consolas, monospace; }
 
 .form-section {
   display: grid;
@@ -193,7 +253,7 @@ label {
   display: grid;
   gap: 9px;
   min-width: 0;
-  color: #4f5a53;
+  color: var(--label);
   font: 500 11px "SFMono-Regular", Consolas, monospace;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -206,7 +266,7 @@ input, textarea {
   color: var(--ink);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #acb2a8;
+  border-bottom: 1px solid var(--input-line);
   border-radius: 0;
   outline: none;
   font: 500 15px "Avenir Next", "Segoe UI", sans-serif;
@@ -214,7 +274,7 @@ input, textarea {
 }
 
 input:focus, textarea:focus { border-color: var(--orange); box-shadow: 0 2px 0 -1px var(--orange); }
-input::placeholder, textarea::placeholder { color: #acb1a8; font-weight: 400; }
+input::placeholder, textarea::placeholder { color: var(--placeholder); font-weight: 400; }
 textarea { resize: vertical; min-height: 43px; }
 
 .input-wrap { position: relative; display: block; }
@@ -258,13 +318,13 @@ textarea { resize: vertical; min-height: 43px; }
   align-items: center;
   gap: 24px;
   padding: 22px 32px 22px 78px;
-  background: #f8f7f2;
+  background: var(--actions);
 }
 
 .form-actions > div { display: flex; gap: 12px; }
 .form-message { margin: 0; color: var(--muted); font-size: 13px; }
 .form-message.success { color: var(--green); }
-.form-message.warning { color: #806520; }
+.form-message.warning { color: var(--warning); }
 .form-message.error { color: var(--red); }
 
 .primary-button, .secondary-button {
@@ -280,11 +340,11 @@ textarea { resize: vertical; min-height: 43px; }
   display: flex;
   align-items: center;
   gap: 46px;
-  color: var(--white);
-  background: var(--ink);
+  color: var(--primary-text);
+  background: var(--primary);
 }
 
-.primary-button:hover { background: #2b3d33; }
+.primary-button:hover { background: var(--primary-hover); }
 .primary-button:disabled { cursor: wait; opacity: .65; }
 .secondary-button { color: var(--ink); background: transparent; border-color: var(--line); }
 .secondary-button:hover { border-color: var(--ink); }
@@ -315,8 +375,8 @@ textarea { resize: vertical; min-height: 43px; }
 .callsign-line strong { font: 500 18px "SFMono-Regular", Consolas, monospace; }
 .qso-meta { display: grid; gap: 5px; font-family: "SFMono-Regular", Consolas, monospace; }
 
-.tag { padding: 3px 5px; color: var(--green); background: #dceadb; font: 8px "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; }
-.net-tag { color: #745c00; background: var(--acid); }
+.tag { padding: 3px 5px; color: var(--green); background: var(--tag); font: 8px "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; }
+.net-tag { color: #4f4100; background: var(--acid); }
 .delete-button { width: 30px; height: 30px; color: #9ba099; background: none; border: 0; font-size: 21px; }
 .delete-button:hover { color: var(--red); }
 
@@ -330,8 +390,8 @@ footer {
   justify-content: space-between;
   gap: 30px;
   padding: 24px clamp(20px, 5vw, 76px);
-  color: #a7b1aa;
-  background: var(--ink);
+  color: var(--footer-text);
+  background: var(--footer);
   font: 10px "SFMono-Regular", Consolas, monospace;
 }
 
@@ -355,6 +415,8 @@ footer a { color: var(--acid); }
 @media (max-width: 520px) {
   main { width: min(100% - 24px, 1160px); }
   .masthead { height: 64px; padding: 0 14px; }
+  .masthead-actions { gap: 14px; }
+  .theme-label { display: none; }
   .intro { padding: 36px 2px 30px; }
   .mode-row, .form-section, .net-panel { padding-left: 20px; padding-right: 20px; }
   .form-section { grid-template-columns: 1fr; }
