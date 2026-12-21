@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17231d">
+    <meta name="description" content="A light, local-first amateur radio QSO logger.">
+    <title>Checkin — QSO log</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Checkin home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CHECKIN</span>
+      </a>
+      <p>Listen. Log. Carry on.</p>
+      <button class="text-button" id="exportButton" type="button">Export ADIF</button>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">LOCAL QSO DESK</p>
+          <h1>Who’s on the air?</h1>
+        </div>
+        <p class="intro-copy">Start with a time. Add as much—or as little—as you know.</p>
+      </section>
+
+      <section class="workspace" aria-labelledby="loggerTitle">
+        <div class="mode-row">
+          <div class="segmented" aria-label="Logging mode">
+            <button type="button" class="segment active" data-mode="free">Free mode</button>
+            <button type="button" class="segment" data-mode="net">Net mode</button>
+          </div>
+          <p id="modeDescription">Open logging for any band or frequency.</p>
+        </div>
+
+        <div class="net-panel" id="netPanel" hidden>
+          <div class="net-heading">
+            <div>
+              <p class="eyebrow">LOCKED NET CONTEXT</p>
+              <h2 id="loggerTitle">Prepare a fast check-in line</h2>
+            </div>
+            <button type="button" class="text-button" id="lockNetButton">Lock frequency</button>
+          </div>
+          <div class="field-grid net-grid">
+            <label>
+              Net / event
+              <input id="netNameInput" name="sessionNetName" autocomplete="off" placeholder="Evening net">
+            </label>
+            <label>
+              Frequency
+              <input id="netFrequencyInput" name="sessionFrequency" inputmode="decimal" placeholder="146.520 MHz">
+            </label>
+            <label>
+              Band
+              <input id="netBandInput" name="sessionBand" placeholder="2m" list="bands">
+            </label>
+            <label>
+              Mode
+              <input id="netRadioModeInput" name="sessionMode" placeholder="FM" list="modes">
+            </label>
+          </div>
+          <p class="lock-note" id="netLockNote">Set the shared station details, then lock them for rapid entries.</p>
+        </div>
+
+        <form id="qsoForm" autocomplete="off">
+          <input type="hidden" name="entryMode" id="entryMode" value="free">
+          <input type="hidden" name="netName" id="netNameValue">
+
+          <div class="form-section primary-section">
+            <div class="section-number">01</div>
+            <div class="section-content">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">THE ESSENTIALS</p>
+                  <h2>Log the contact</h2>
+                </div>
+                <label class="heard-toggle">
+                  <input type="checkbox" name="heardOnly">
+                  <span>Heard only</span>
+                </label>
+              </div>
+
+              <div class="field-grid essentials">
+                <label>
+                  Callsign
+                  <span class="input-wrap">
+                    <input id="callsignInput" name="callsign" autocapitalize="characters" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions" placeholder="VE9…">
+                    <span class="lookup-status" id="lookupStatus" aria-live="polite"></span>
+                  </span>
+                </label>
+                <label class="timestamp-field">
+                  Timestamp
+                  <input id="occurredAtInput" name="occurredAt" type="datetime-local" required>
+                </label>
+                <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+                <label>
+                  Name
+                  <input name="name" placeholder="Operator or station">
+                </label>
+                <label>
+                  Maidenhead locator
+                  <input name="gridLocator" placeholder="FN54">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-number">02</div>
+            <div class="section-content">
+              <p class="eyebrow">WHERE THEY ARE</p>
+              <h2>Location & radio</h2>
+              <div class="field-grid details-grid">
+                <label>City <input name="city"></label>
+                <label>Province / state <input name="province"></label>
+                <label>Country <input name="country"></label>
+                <label class="free-detail">Frequency <input name="frequency" placeholder="14.205 MHz"></label>
+                <label class="free-detail">Band <input name="band" placeholder="20m" list="bands"></label>
+                <label class="free-detail">Mode <input name="radioMode" placeholder="SSB" list="modes"></label>
+                <label>Signal sent <input name="rstSent" placeholder="59"></label>
+                <label>Signal received <input name="rstReceived" placeholder="57"></label>
+                <label>Power <input name="power" placeholder="100 W"></label>
+                <label>Antenna <input name="antenna" placeholder="Dipole"></label>
+                <label class="wide-field">Comments <textarea name="comments" rows="2" placeholder="Traffic, topic, propagation, memorable details…"></textarea></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+            <div>
+              <button class="secondary-button" type="button" id="clearButton">Clear</button>
+              <button class="primary-button" type="submit" id="saveButton">
+                <span>Log QSO</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="logbook" aria-labelledby="logbookHeading">
+        <div class="logbook-heading">
+          <div>
+            <p class="eyebrow">TODAY & BEFORE</p>
+            <h2 id="logbookHeading">The logbook</h2>
+          </div>
+          <p><strong id="qsoCount">0</strong> entries <span aria-hidden="true">·</span> stored on this server</p>
+        </div>
+        <div id="qsoList" class="qso-list"></div>
+        <div id="emptyState" class="empty-state">
+          <span aria-hidden="true">◎</span>
+          <p>No contacts logged yet.</p>
+          <small>Your first timestamp is enough to start.</small>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
+      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+    </footer>
+
+    <datalist id="bands">
+      <option value="160m"><option value="80m"><option value="60m"><option value="40m">
+      <option value="30m"><option value="20m"><option value="17m"><option value="15m">
+      <option value="12m"><option value="10m"><option value="6m"><option value="2m">
+      <option value="70cm">
+    </datalist>
+    <datalist id="modes">
+      <option value="SSB"><option value="CW"><option value="FM"><option value="AM">
+      <option value="FT8"><option value="FT4"><option value="RTTY"><option value="D-STAR">
+      <option value="DMR"><option value="System Fusion">
+    </datalist>
+  </body>
+</html>

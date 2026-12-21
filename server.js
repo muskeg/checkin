@@ -1,0 +1,174 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Database } from "./lib/database.js";
+import { lookupCallsign, searchCallsigns } from "./lib/callsigns.js";
+
+const publicDirectory = resolve(fileURLToPath(new URL("./public", import.meta.url)));
+const database = new Database();
+const port = Number.parseInt(process.env.PORT || "3000", 10);
+const mimeTypes = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+};
+
+function sendJson(response, status, body) {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  response.end(JSON.stringify(body));
+}
+
+async function readJson(request) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of request) {
+    bytes += chunk.length;
+    if (bytes > 64_000) {
+      const error = new Error("Request body is too large");
+      error.status = 413;
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  } catch {
+    const error = new Error("Request body must be valid JSON");
+    error.status = 400;
+    throw error;
+  }
+}
+
+function routeError(response, error) {
+  const status = error.status || (error instanceof TypeError ? 400 : 500);
+  console.error(error);
+  sendJson(response, status, {
+    error: status >= 500 ? "The request could not be completed." : error.message,
+  });
+}
+
+async function handleApi(request, response, url) {
+  if (request.method === "GET" && url.pathname === "/api/callsigns/suggest") {
+    const query = (url.searchParams.get("q") || "").trim();
+    if (query.length < 2) return sendJson(response, 200, { records: [], warning: null });
+
+    const local = database.listContacts(query).slice(0, 8).map((record) => ({
+      ...record,
+      source: "local",
+    }));
+    let remote = [];
+    let warning = null;
+    try {
+      remote = await searchCallsigns(query);
+    } catch (error) {
+      console.error(error);
+      warning = "ISED lookup is unavailable. Local records are still searchable.";
+    }
+
+    const records = new Map(remote.map((record) => [record.callsign, { ...record, source: "ISED" }]));
+    for (const record of local) {
+      records.set(record.callsign, record);
+    }
+    return sendJson(response, 200, {
+      records: [...records.values()]
+        .sort((a, b) => {
+          const aExact = a.callsign === query.toUpperCase() ? 0 : 1;
+          const bExact = b.callsign === query.toUpperCase() ? 0 : 1;
+          return aExact - bExact || a.callsign.localeCompare(b.callsign);
+        })
+        .slice(0, 8),
+      warning,
+    });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/contacts") {
+    const contact = database.upsertContact(await readJson(request));
+    return sendJson(response, 201, { contact });
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/contacts") {
+    return sendJson(response, 200, { records: database.listContacts() });
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/qsos") {
+    return sendJson(response, 200, { records: database.listQsos() });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/qsos") {
+    const input = await readJson(request);
+    const callsign = typeof input.callsign === "string" ? input.callsign.trim().toUpperCase() : "";
+    let warning = null;
+    if (callsign) {
+      try {
+        const directory = await lookupCallsign(callsign);
+        if (directory) {
+          Object.assign(
+            input,
+            Object.fromEntries(
+              Object.entries(directory).filter(([key]) =>
+                ["firstName", "surname", "address", "postalCode", "clubName", "country"].includes(key) &&
+                !String(input[key] || "").trim(),
+              ),
+            ),
+          );
+          if (!input.name) input.name = directory.name;
+          if (!input.city) input.city = directory.city;
+          if (!input.province) input.province = directory.province;
+        }
+      } catch (error) {
+        console.error(error);
+        warning = "The QSO was saved, but ISED contact details could not be checked.";
+      }
+    }
+    const qso = database.createQso(input);
+    return sendJson(response, 201, { qso, warning });
+  }
+
+  const deleteMatch = request.method === "DELETE" && url.pathname.match(/^\/api\/qsos\/([^/]+)$/);
+  if (deleteMatch) {
+    const removed = database.deleteQso(decodeURIComponent(deleteMatch[1]));
+    return sendJson(response, removed ? 200 : 404, removed ? { deleted: true } : { error: "QSO not found" });
+  }
+
+  sendJson(response, 404, { error: "Not found" });
+}
+
+async function serveStatic(request, response, url) {
+  const pathname = url.pathname === "/" ? "/index.html" : url.pathname;
+  const relative = decodeURIComponent(pathname).replace(/^\/+/, "");
+  const filePath = resolve(publicDirectory, relative);
+  if (filePath !== publicDirectory && !filePath.startsWith(`${publicDirectory}${sep}`)) {
+    return sendJson(response, 403, { error: "Forbidden" });
+  }
+  try {
+    const content = await readFile(filePath);
+    response.writeHead(200, {
+      "content-type": mimeTypes[extname(filePath)] || "application/octet-stream",
+      "cache-control": "no-cache",
+    });
+    response.end(content);
+  } catch (error) {
+    if (error.code === "ENOENT") return sendJson(response, 404, { error: "Not found" });
+    routeError(response, error);
+  }
+}
+
+const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+    if (url.pathname.startsWith("/api/")) await handleApi(request, response, url);
+    else await serveStatic(request, response, url);
+  } catch (error) {
+    routeError(response, error);
+  }
+});
+
+server.listen(port, () => {
+  console.log(`Checkin is listening on http://localhost:${port}`);
+});
