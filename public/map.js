@@ -6,6 +6,7 @@ let map;
 let markerLayer;
 let renderVersion = 0;
 let leafletPromise;
+let resizeObserver;
 
 function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
@@ -133,12 +134,27 @@ export async function renderLocationMap(qsos, container, status) {
     const L = await loadLeaflet();
     if (version !== renderVersion) return;
     if (!map) {
-      map = L.map(container, { scrollWheelZoom: false }).setView([47, -72], 4);
+      map = L.map(container, {
+        bounceAtZoomLimits: false,
+        dragging: true,
+        doubleClickZoom: true,
+        keyboard: true,
+        scrollWheelZoom: true,
+        touchZoom: true,
+        wheelDebounceTime: 40,
+        wheelPxPerZoomLevel: 70,
+        zoomControl: true,
+        zoomDelta: 0.5,
+        zoomSnap: 0.5,
+      }).setView([47, -72], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 18,
       }).addTo(map);
       markerLayer = L.featureGroup().addTo(map);
+
+      resizeObserver = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+      resizeObserver.observe(container);
     } else {
       markerLayer.clearLayers();
     }
@@ -186,7 +202,7 @@ export async function renderLocationMap(qsos, container, status) {
         ? `${unavailable} entr${unavailable === 1 ? "y has" : "ies have"} no mappable location`
         : "No locations to map yet";
     }
-    map.invalidateSize();
+    map.invalidateSize({ pan: false });
   } catch (error) {
     console.error(error);
     status.textContent = "The map is temporarily unavailable.";

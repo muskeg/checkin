@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/map-page.js"></script>
   </head>
-  <body>
+  <body class="map-page">
     <header class="masthead">
       <a class="brand" href="/" aria-label="Checkin home">
         <span class="brand-mark" aria-hidden="true">C</span>
@@ -50,8 +50,17 @@
           </div>
           <p id="mapStatus" class="map-status" role="status" aria-live="polite">Loading locations…</p>
         </div>
-        <div id="locationMap" class="location-map" aria-label="Map of logged contact locations"></div>
-        <p class="map-note">Locator first. Otherwise, a city is required for entered location or disclosed ISED address data.</p>
+        <div
+          id="locationMap"
+          class="location-map"
+          role="region"
+          aria-label="Map of logged contact locations"
+          tabindex="0"
+        ></div>
+        <p class="map-note">
+          Use the scroll wheel, +/− keys, or pinch gestures to zoom.
+          Locator first. Otherwise, a city is required for entered location or disclosed ISED address data.
+        </p>
       </section>
       <p id="mapError" class="page-message error" role="status" aria-live="polite" hidden></p>
     </main>
