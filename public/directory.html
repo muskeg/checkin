@@ -6,42 +6,48 @@
     <meta name="theme-color" content="#f3f0e8">
     <meta name="description" content="A directory of operators in your amateur radio QSO log.">
     <title>Checkin — Callsign directory</title>
-    <script>
-      const savedTheme = localStorage.getItem("checkin-theme");
-      document.documentElement.dataset.theme =
-        savedTheme === "light" || savedTheme === "dark"
-          ? savedTheme
-          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    </script>
+    <script src="/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/icons.js"></script>
     <script type="module" src="/directory-page.js"></script>
   </head>
   <body class="directory-page">
+    <a class="skip-link" href="#directoryHeading">Skip to directory content</a>
     <header class="masthead">
       <a class="brand" href="/" aria-label="Checkin home">
-        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-mark" aria-hidden="true"><iconify-icon icon="mdi:radio-tower"></iconify-icon></span>
         <span>CHECKIN</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="/">Logbook</a>
-        <a href="/map">Map</a>
-        <a class="active" href="/directory" aria-current="page">Directory</a>
+        <a href="/" data-view-path="/">Logbook</a>
+        <a href="/map" data-view-path="/map">Map</a>
+        <a class="active" href="/directory" data-view-path="/directory" aria-current="page">Directory</a>
+        <a href="/lookup" data-view-path="/lookup">Lookup</a>
       </nav>
       <div class="masthead-actions">
+        <a class="header-settings-button" href="/?settings=1" aria-label="Open personalization settings">
+          <iconify-icon icon="mdi:tune-variant" aria-hidden="true"></iconify-icon>
+          <span>Settings</span>
+        </a>
         <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
           <span class="theme-icon" aria-hidden="true">☾</span>
           <span class="theme-label">Dark</span>
         </button>
+        <a class="text-button header-export" href="/?export=adif" aria-label="Export ADIF"><span class="export-prefix">Export </span>ADIF</a>
+        <span class="local-state" title="Your log is stored locally on this server"><span aria-hidden="true"></span> Local</span>
       </div>
     </header>
 
     <main>
-      <section class="intro">
+      <section class="intro page-intro">
         <div>
           <p class="eyebrow">CALLSIGN DIRECTORY</p>
           <h1>The people in the log</h1>
         </div>
-        <p class="intro-copy">Official ISED details are shown when available. Your personal notes stay private to this server.</p>
+        <div class="page-intro-actions">
+          <a class="back-link" data-back-to-origin data-back-to-logbook href="/">← Back to logbook</a>
+          <p class="intro-copy">Official ISED details are shown when available. Your personal notes stay private to this server.</p>
+        </div>
       </section>
 
       <section class="directory-panel" aria-labelledby="directoryHeading">
@@ -54,13 +60,51 @@
             Search directory
             <input id="directorySearch" type="search" placeholder="Callsign, name, location…">
           </label>
+          <label class="directory-sort">
+            Order
+            <select id="directorySort">
+              <option value="callsign">Callsign</option>
+              <option value="recent">Recent contact</option>
+              <option value="frequent">Frequent contacts</option>
+            </select>
+          </label>
+        </div>
+        <div class="shared-filter-grid" aria-label="Directory filters">
+          <label>
+            Period
+            <select id="directoryPeriod">
+              <option value="">All time</option>
+              <option value="today">Today</option>
+              <option value="week">This week</option>
+            </select>
+          </label>
+          <label>
+            Band
+            <select id="directoryBand"><option value="">All bands</option></select>
+          </label>
+          <label>
+            Mode
+            <select id="directoryMode"><option value="">All modes</option></select>
+          </label>
+          <label>
+            Net session
+            <select id="directorySession"><option value="">All sessions</option></select>
+          </label>
+          <button class="text-button" id="clearDirectoryFilters" type="button">Clear filters</button>
+        </div>
+        <div class="shared-filter-summary">
+          <p id="directoryFilterStatus"></p>
+          <div id="directoryActiveFilters" class="active-filters" aria-label="Active directory filters"></div>
         </div>
         <p id="directoryStatus" class="directory-status" role="status" aria-live="polite">Loading the directory…</p>
         <div id="directoryList" class="directory-grid"></div>
         <div id="directoryEmpty" class="empty-state" hidden>
-          <span aria-hidden="true">◎</span>
+          <span class="empty-illustration" aria-hidden="true">
+            <iconify-icon icon="mdi:account-multiple-outline"></iconify-icon>
+          </span>
           <p>No logged callsigns yet.</p>
           <small>Contacts appear here as soon as you log their callsign.</small>
+          <a class="primary-button empty-action" href="/">Log a contact</a>
         </div>
       </section>
       <p id="directoryError" class="page-message error" role="status" aria-live="polite" hidden></p>

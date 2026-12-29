@@ -2,8 +2,9 @@
 
 A lightweight amateur radio QSO log. Only a timestamp is required; callsigns,
 operator details, location, radio data, and notes can be added as they are
-known. Net mode locks a shared frequency, band, and mode so check-ins can be
-logged in quick batches.
+known. Net mode starts a persisted session with a locked frequency, band, and
+mode. The live banner tracks duration and check-ins, while ending a session
+keeps its summary and station context without changing earlier entries.
 
 Canadian callsigns autocomplete through the
 [Canada Callsigns API](https://callsigns.k8s.muskegg.com/api/), while local
@@ -21,6 +22,30 @@ official values take precedence over custom values. Personal notes remain
 server-local and can be edited on each card without changing ISED data.
 Deleting an operator from the directory also deletes all of that operator's
 log entries after confirmation.
+
+The `/lookup` page searches the ISED callsign service without creating a local
+contact or QSO. It shows every returned operator card with personal address,
+club details, and amateur radio qualifications. Partial callsigns are supported
+and can return multiple cards.
+
+Personal settings are stored in the browser and can customize the theme,
+logging defaults, animation, activity statistics, and optional daily or weekly
+goals. Milestone messages for new bands, regions, operators, major totals, and
+busy Net sessions can be disabled independently. ADIF export remains available
+from the logbook header and its settings panel.
+
+The quick logger records an explicit local or UTC input time and always shows
+the matching radio UTC and local wall clocks. Internally, QSOs use one ISO UTC
+timestamp, which is also used by editing and ADIF export. Callsigns remain
+optional; leaving one blank creates an explicitly labelled open timestamp
+entry. `Enter` selects a callsign suggestion without saving, while
+`Ctrl+Enter` logs the contact immediately.
+
+Signal report defaults follow the radio mode (59 for voice, 599 for CW, and a
+digital report such as -10/-10), unless custom reports are configured.
+Directory/ISED matches identify their source and fill only missing values.
+Fields changed by the operator, including deliberately cleared fields, are
+preserved instead of being overwritten by the remote directory.
 
 ## Run
 
@@ -104,16 +129,33 @@ namespace and add it to the deployment's `imagePullSecrets`.
 The server proxies callsign searches because the upstream JSON endpoints do not
 enable browser cross-origin access. Failed directory lookups do not prevent a
 QSO from being saved; the UI reports the degraded lookup explicitly.
+ISED records are cached for five minutes, save-time enrichment is bounded so
+secondary lookups cannot block the log, and `GET /api/performance` reports recent
+server and ISED measurements. Client `map`, server and ISED timings are emitted
+through the `checkin:performance` event and `Server-Timing` headers.
 
 ## Test
 
 ```bash
 npm test
+npx playwright install chromium
+npm run test:e2e
+npm run demo:data
 ```
+
+The unit suite covers local domain logic. The Playwright suite starts an
+isolated server on port `3115` and validates keyboard, mouse, touch, responsive
+layout, accessible control semantics, light/dark contrast, slow network
+behavior, and degraded ISED/map availability. The reproducible Phase 7 report
+is in [docs/validation-terrain.md](docs/validation-terrain.md).
+Phase I's design tokens and qualitative protocol are documented in
+[docs/design-system.md](docs/design-system.md) and
+[docs/qualitative-validation.md](docs/qualitative-validation.md). The demo
+command creates a 500-contact backup in `demo/checkin-demo-backup.json`.
 
 ## Data shape
 
 `POST /api/qsos` accepts a valid ISO `occurredAt` and optional QSO fields. When a
-callsign is present, the server looks it up in ISED and upserts a local contact.
-ISED values take precedence for operator details, while personal notes remain
-local. QSOs without a callsign are supported.
+callsign is present, the server looks it up in ISED and fills missing operator
+details without replacing submitted values. Personal notes remain local. QSOs
+without a callsign are supported.

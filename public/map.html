@@ -6,41 +6,45 @@
     <meta name="theme-color" content="#f3f0e8">
     <meta name="description" content="A map of locations in your amateur radio QSO log.">
     <title>Checkin — Location map</title>
-    <script>
-      const savedTheme = localStorage.getItem("checkin-theme");
-      document.documentElement.dataset.theme =
-        savedTheme === "light" || savedTheme === "dark"
-          ? savedTheme
-          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    </script>
+    <script src="/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/icons.js"></script>
     <script type="module" src="/map-page.js"></script>
   </head>
   <body class="map-page">
+    <a class="skip-link" href="#locationHeading">Skip to map content</a>
     <header class="masthead">
       <a class="brand" href="/" aria-label="Checkin home">
-        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-mark" aria-hidden="true"><iconify-icon icon="mdi:radio-tower"></iconify-icon></span>
         <span>CHECKIN</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="/">Logbook</a>
-        <a class="active" href="/map" aria-current="page">Map</a>
-        <a href="/directory">Directory</a>
+        <a href="/" data-view-path="/">Logbook</a>
+        <a class="active" href="/map" data-view-path="/map" aria-current="page">Map</a>
+        <a href="/directory" data-view-path="/directory">Directory</a>
+        <a href="/lookup" data-view-path="/lookup">Lookup</a>
       </nav>
       <div class="masthead-actions">
+        <a class="header-settings-button" href="/?settings=1" aria-label="Open personalization settings">
+          <iconify-icon icon="mdi:tune-variant" aria-hidden="true"></iconify-icon>
+          <span>Settings</span>
+        </a>
         <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
           <span class="theme-icon" aria-hidden="true">☾</span>
           <span class="theme-label">Dark</span>
         </button>
+        <a class="text-button header-export" href="/?export=adif" aria-label="Export ADIF"><span class="export-prefix">Export </span>ADIF</a>
+        <span class="local-state" title="Your log is stored locally on this server"><span aria-hidden="true"></span> Local</span>
       </div>
     </header>
 
     <main>
-      <section class="intro">
+      <section class="intro page-intro">
         <div>
           <p class="eyebrow">SIGNALS ON THE MAP</p>
           <h1>Where the log reaches</h1>
         </div>
+        <a class="back-link" data-back-to-origin data-back-to-logbook href="/">← Back to logbook</a>
       </section>
 
       <section class="location-page" aria-labelledby="locationHeading">
@@ -51,6 +55,53 @@
           </div>
           <p id="mapStatus" class="map-status" role="status" aria-live="polite">Loading locations…</p>
         </div>
+        <div class="map-explorer">
+          <div class="map-view-switcher" aria-label="Map view">
+            <button class="filter-button active" type="button" data-map-view="today">Today</button>
+            <button class="filter-button" type="button" data-map-view="session">Session</button>
+            <button class="filter-button" type="button" data-map-view="history">History</button>
+          </div>
+          <div class="map-filter-grid">
+            <label class="map-search">
+              Callsign
+              <input id="mapSearch" type="search" placeholder="VE9…">
+            </label>
+            <label>
+              Period
+              <select id="mapPeriod">
+                <option value="">All time</option>
+                <option value="today">Today</option>
+                <option value="week">This week</option>
+              </select>
+            </label>
+            <label id="mapSessionField" hidden>
+              Net session
+              <select id="mapSession"><option value="">Choose a session</option></select>
+            </label>
+            <label>
+              Band
+              <select id="mapBand"><option value="">All bands</option></select>
+            </label>
+            <label>
+              Mode
+              <select id="mapMode"><option value="">All modes</option></select>
+            </label>
+            <label>
+              Entry type
+              <select id="mapEntryType">
+                <option value="">All entries</option>
+                <option value="free">Free</option>
+                <option value="net">Net</option>
+                <option value="heard">Heard only</option>
+              </select>
+            </label>
+          </div>
+          <div class="map-context-row">
+            <p id="mapContext" aria-live="polite"></p>
+            <div id="mapActiveFilters" class="active-filters" aria-label="Active map filters"></div>
+            <button class="text-button" id="clearMapFilters" type="button">Clear filters</button>
+          </div>
+        </div>
         <div
           id="locationMap"
           class="location-map"
@@ -58,6 +109,51 @@
           aria-label="Map of logged contact locations"
           tabindex="0"
         ></div>
+        <section class="map-contact-panel" aria-labelledby="mapContactHeading">
+          <div class="map-contact-heading">
+            <div>
+              <p class="eyebrow">MAP KEYBOARD LIST</p>
+              <h3 id="mapContactHeading">Placed contacts</h3>
+            </div>
+            <p id="mapContactStatus" class="map-contact-status" aria-live="polite"></p>
+          </div>
+          <ul id="mapContactList" class="map-contact-list" aria-label="Placed contacts synchronized with the map"></ul>
+        </section>
+        <div id="mapEmpty" class="empty-state map-empty-state" hidden>
+          <span class="empty-illustration" aria-hidden="true">
+            <iconify-icon icon="mdi:map-marker-path"></iconify-icon>
+          </span>
+          <p>No signals on the map yet.</p>
+          <small>Log a contact with a locator or location to add its first point.</small>
+          <a class="primary-button empty-action" href="/">Log a contact</a>
+        </div>
+        <div class="map-detail-grid">
+          <form class="local-station-form" id="localStationForm">
+            <div>
+              <p class="eyebrow">YOUR STATION</p>
+              <h3>Show paths from home</h3>
+              <p id="localStationHelp">A Maidenhead locator is stored only in this browser.</p>
+            </div>
+            <label>
+              Local locator
+              <input id="localStationLocator" maxlength="8" autocapitalize="characters" placeholder="FN54">
+            </label>
+            <div class="local-station-actions">
+              <button class="secondary-button" type="submit">Apply locator</button>
+              <button class="text-button" id="clearLocalStation" type="button">Remove</button>
+            </div>
+          </form>
+          <section class="unplaced-panel" aria-labelledby="unplacedHeading">
+            <div>
+              <p class="eyebrow">LOCATION STATUS</p>
+              <h3 id="unplacedHeading">Not placed</h3>
+            </div>
+            <div id="unplacedList" class="unplaced-list">
+              <p>Every visible contact is currently placed.</p>
+            </div>
+          </section>
+        </div>
+        <p class="map-note">Location lookups are cached in this browser and limited to one uncached request per second. Add a locator or location to an entry from the logbook to place it here.</p>
       </section>
       <p id="mapError" class="page-message error" role="status" aria-live="polite" hidden></p>
     </main>

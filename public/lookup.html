@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3f0e8">
+    <meta name="description" content="Look up Canadian amateur radio callsigns without logging a contact.">
+    <title>Checkin — Callsign lookup</title>
+    <script src="/theme-bootstrap.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/icons.js"></script>
+    <script type="module" src="/lookup-page.js"></script>
+  </head>
+  <body class="lookup-page">
+    <a class="skip-link" href="#lookupHeading">Skip to callsign lookup</a>
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Checkin home">
+        <span class="brand-mark" aria-hidden="true"><iconify-icon icon="mdi:radio-tower"></iconify-icon></span>
+        <span>CHECKIN</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/" data-view-path="/">Logbook</a>
+        <a href="/map" data-view-path="/map">Map</a>
+        <a href="/directory" data-view-path="/directory">Directory</a>
+        <a class="active" href="/lookup" data-view-path="/lookup" aria-current="page">Lookup</a>
+      </nav>
+      <div class="masthead-actions">
+        <a class="header-settings-button" href="/?settings=1" aria-label="Open personalization settings">
+          <iconify-icon icon="mdi:tune-variant" aria-hidden="true"></iconify-icon>
+          <span>Settings</span>
+        </a>
+        <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark</span>
+        </button>
+        <a class="text-button header-export" href="/?export=adif" aria-label="Export ADIF"><span class="export-prefix">Export </span>ADIF</a>
+        <span class="local-state" title="Your log is stored locally on this server"><span aria-hidden="true"></span> Local</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro page-intro">
+        <div>
+          <p class="eyebrow">CANADIAN CALLSIGN DIRECTORY</p>
+          <h1>Look up a callsign</h1>
+        </div>
+        <div class="page-intro-actions">
+          <a class="back-link" data-back-to-origin data-back-to-logbook href="/">← Back to logbook</a>
+          <p class="intro-copy">Search ISED records without adding an operator or QSO to your log.</p>
+        </div>
+      </section>
+
+      <section class="lookup-panel" aria-labelledby="lookupHeading">
+        <div class="lookup-heading">
+          <div>
+            <p class="eyebrow">READ-ONLY SEARCH</p>
+            <h2 id="lookupHeading">Who is on the air?</h2>
+          </div>
+          <form id="lookupForm" class="lookup-form" role="search">
+            <label for="lookupInput">Callsign or prefix</label>
+            <div class="lookup-controls">
+              <input id="lookupInput" name="q" type="search" minlength="2" maxlength="32" required autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="VE2…">
+              <button class="primary-button" id="lookupButton" type="submit">Look up</button>
+            </div>
+          </form>
+        </div>
+        <p id="lookupStatus" class="directory-status" role="status" aria-live="polite">Enter at least two characters to search.</p>
+        <div id="lookupList" class="directory-grid"></div>
+        <div id="lookupEmpty" class="empty-state" hidden>
+          <span class="empty-illustration" aria-hidden="true">
+            <iconify-icon icon="mdi:card-account-details-outline"></iconify-icon>
+          </span>
+          <p>No matching callsigns.</p>
+          <small>Try another callsign or a shorter prefix.</small>
+        </div>
+        <p id="lookupError" class="page-message error" role="status" aria-live="polite" hidden></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
+      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+    </footer>
+  </body>
+</html>

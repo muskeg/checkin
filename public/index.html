@@ -6,44 +6,39 @@
     <meta name="theme-color" content="#f3f0e8">
     <meta name="description" content="A light, local-first amateur radio QSO logger.">
     <title>Checkin — QSO log</title>
-    <script>
-      const savedTheme = localStorage.getItem("checkin-theme");
-      document.documentElement.dataset.theme =
-        savedTheme === "light" || savedTheme === "dark"
-          ? savedTheme
-          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    </script>
+    <script src="/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/icons.js"></script>
     <script type="module" src="/app.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#callsignInput">Skip to quick log</a>
     <header class="masthead">
       <a class="brand" href="/" aria-label="Checkin home">
-        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-mark" aria-hidden="true"><iconify-icon icon="mdi:radio-tower"></iconify-icon></span>
         <span>CHECKIN</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="active" href="/" aria-current="page">Logbook</a>
-        <a href="/map">Map</a>
-        <a href="/directory">Directory</a>
+        <a class="active" href="/" data-view-path="/" aria-current="page">Logbook</a>
+        <a href="/map" data-view-path="/map">Map</a>
+        <a href="/directory" data-view-path="/directory">Directory</a>
+        <a href="/lookup" data-view-path="/lookup">Lookup</a>
       </nav>
       <div class="masthead-actions">
+        <button class="header-settings-button" id="openSettingsButton" type="button" aria-label="Open personalization settings">
+          <iconify-icon icon="mdi:tune-variant" aria-hidden="true"></iconify-icon>
+          <span>Settings</span>
+        </button>
         <button class="theme-button" id="themeButton" type="button" aria-label="Switch to dark mode">
           <span class="theme-icon" aria-hidden="true">☾</span>
           <span class="theme-label">Dark</span>
         </button>
-        <button class="text-button" id="exportButton" type="button">Export ADIF</button>
+        <button class="text-button header-export" id="exportButton" type="button" aria-label="Export ADIF"><span class="export-prefix">Export </span>ADIF</button>
+        <span class="local-state" title="Your log is stored locally on this server"><span aria-hidden="true"></span> Local</span>
       </div>
     </header>
 
     <main>
-      <section class="intro">
-        <div>
-          <p class="eyebrow">LOCAL QSO DESK</p>
-          <h1>Who’s on the air?</h1>
-        </div>
-      </section>
-
       <section class="workspace" aria-labelledby="loggerTitle">
         <div class="mode-row">
           <div class="segmented" aria-label="Logging mode">
@@ -54,110 +49,284 @@
         </div>
 
         <div class="net-panel" id="netPanel" hidden>
-          <div class="net-heading">
-            <div>
-              <p class="eyebrow">LOCKED NET CONTEXT</p>
-              <h2 id="loggerTitle">Prepare a fast check-in line</h2>
+          <div class="net-setup" id="netSetup">
+            <div class="net-heading">
+              <div>
+                <p class="eyebrow">NET SESSION SETUP</p>
+                <h2>Prepare a fast check-in line</h2>
+              </div>
+              <button type="button" class="secondary-button" id="lockNetButton">Start session</button>
             </div>
-            <button type="button" class="text-button" id="lockNetButton">Lock frequency</button>
+            <div class="field-grid net-grid">
+              <label>
+                Net / event
+                <input id="netNameInput" name="sessionNetName" autocomplete="off" placeholder="Evening net">
+              </label>
+              <label>
+                Frequency
+                <input id="netFrequencyInput" name="sessionFrequency" inputmode="decimal" placeholder="146.520 MHz" required>
+              </label>
+              <label>
+                Band
+                <input id="netBandInput" name="sessionBand" placeholder="2m" list="bands" required>
+              </label>
+              <label>
+                Mode
+                <input id="netRadioModeInput" name="sessionMode" placeholder="FM" list="modes" required>
+              </label>
+            </div>
+            <p class="lock-note" id="netLockNote">Start the session once to keep this station context fixed for every check-in.</p>
           </div>
-          <div class="field-grid net-grid">
-            <label>
-              Net / event
-              <input id="netNameInput" name="sessionNetName" autocomplete="off" placeholder="Evening net">
-            </label>
-            <label>
-              Frequency
-              <input id="netFrequencyInput" name="sessionFrequency" inputmode="decimal" placeholder="146.520 MHz">
-            </label>
-            <label>
-              Band
-              <input id="netBandInput" name="sessionBand" placeholder="2m" list="bands">
-            </label>
-            <label>
-              Mode
-              <input id="netRadioModeInput" name="sessionMode" placeholder="FM" list="modes">
-            </label>
+
+          <div class="net-session-banner" id="netSessionBanner" hidden>
+            <div class="net-session-main">
+              <div>
+                <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="netSessionState">NET SESSION ACTIVE</span></p>
+                <h2 id="netSessionName">Evening net</h2>
+                <div class="net-session-context" aria-label="Active station context">
+                  <span id="netSessionFrequency">—</span>
+                  <span id="netSessionBand">—</span>
+                  <span id="netSessionMode">—</span>
+                  <span class="net-lock-state"><span aria-hidden="true">●</span> Locked</span>
+                </div>
+              </div>
+              <div class="net-session-actions">
+                <button class="secondary-button" id="pauseNetSessionButton" type="button">Pause</button>
+                <details class="session-menu">
+                  <summary aria-label="Session actions">•••</summary>
+                  <div>
+                    <button class="text-button" id="changeNetContextButton" type="button">Change setup</button>
+                    <button class="text-button" id="viewNetSessionButtonMenu" type="button">Filter logbook</button>
+                    <button class="text-button danger-text" id="endNetSessionButton" type="button">End session</button>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="net-session-stats">
+              <div><strong id="netSessionCount">0</strong><span>check-ins</span></div>
+              <div><strong id="netSessionDuration">00:00</strong><span>duration</span></div>
+              <div class="net-session-latest"><strong id="netSessionLatest">Waiting for the first check-in</strong><span>latest activity</span></div>
+            </div>
+            <button class="net-session-filter" id="viewNetSessionButton" type="button">
+              <span>Show only this session</span>
+              <span aria-hidden="true">↓</span>
+            </button>
           </div>
-          <p class="lock-note" id="netLockNote">Set the shared station details, then lock them for rapid entries.</p>
+
+          <div class="net-session-summary" id="netSessionSummary" hidden>
+            <div>
+              <p class="eyebrow">SESSION COMPLETE</p>
+              <h2 id="netSummaryName">Net session</h2>
+              <p id="netSummaryDetails"></p>
+            </div>
+            <div class="net-summary-actions">
+              <button class="text-button" id="copyNetSummaryButton" type="button">Copy summary</button>
+              <button class="text-button" id="exportNetSessionButton" type="button">Export session</button>
+              <button class="text-button" id="startAnotherNetButton" type="button">Start another session</button>
+            </div>
+          </div>
         </div>
 
         <form id="qsoForm" autocomplete="off">
           <input type="hidden" name="entryMode" id="entryMode" value="free">
           <input type="hidden" name="netName" id="netNameValue">
+          <input type="hidden" name="netSessionId" id="netSessionIdValue">
 
           <div class="form-section primary-section">
-            <div class="section-number">01</div>
             <div class="section-content">
               <div class="section-heading">
                 <div>
-                  <p class="eyebrow">THE ESSENTIALS</p>
-                  <h2>Log the contact</h2>
+                  <p class="eyebrow">QUICK LOG</p>
+                  <h1 id="loggerTitle">Log the contact</h1>
                 </div>
-                <label class="heard-toggle">
-                  <input type="checkbox" name="heardOnly">
-                  <span>Heard only</span>
-                </label>
               </div>
 
-              <div class="field-grid essentials">
-                <label>
-                  Callsign
+              <div class="field-grid essentials quick-fields">
+                <label class="callsign-field">
+                  <span class="field-label-row">Callsign <small>Optional</small></span>
                   <span class="input-wrap">
-                    <input id="callsignInput" name="callsign" autocapitalize="characters" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions" placeholder="VE9…">
+                    <input id="callsignInput" name="callsign" autocapitalize="characters" spellcheck="false" aria-label="Callsign" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" placeholder="VE9…">
                     <span class="lookup-status" id="lookupStatus" aria-live="polite"></span>
                   </span>
+                  <small class="field-help">Leave blank to create an open timestamp entry.</small>
+                </label>
+                <label>
+                  RST sent
+                  <input name="rstSent" inputmode="numeric" maxlength="8" aria-label="Signal report sent">
+                </label>
+                <label>
+                  RST received
+                  <input name="rstReceived" inputmode="numeric" maxlength="8" aria-label="Signal report received">
                 </label>
                 <label class="timestamp-field">
-                  Timestamp
-                  <input id="occurredAtInput" name="occurredAt" type="datetime-local" required>
+                  <span class="field-label-row">
+                    Timestamp
+                    <select id="timestampZone" name="timestampZone" aria-label="Timestamp input time zone">
+                      <option value="local">Local</option>
+                      <option value="utc">UTC</option>
+                    </select>
+                  </span>
+                  <span class="timestamp-control">
+                    <input id="occurredAtInput" name="occurredAt" type="datetime-local" required>
+                    <button id="nowButton" class="now-button" type="button">Now</button>
+                  </span>
+                  <small class="time-zone-preview" id="timeZonePreview">Radio time in UTC and local time</small>
                 </label>
                 <div class="suggestions" id="suggestions" role="listbox" hidden></div>
-                <label>
-                  Name
-                  <input name="name" placeholder="Operator or station">
-                </label>
-                <label>
-                  Maidenhead locator
-                  <input name="gridLocator" placeholder="FN54">
-                </label>
               </div>
+              <p class="lookup-provenance" id="lookupProvenance" hidden aria-live="polite"></p>
+              <a class="contact-note-link" id="contactNoteLink" hidden></a>
             </div>
           </div>
 
-          <div class="form-section">
-            <div class="section-number">02</div>
-            <div class="section-content">
-              <p class="eyebrow">WHERE THEY ARE</p>
-              <h2>Location & radio</h2>
+          <details class="optional-details" id="optionalDetails">
+            <summary>
+              <span>Optional details</span>
+              <span class="summary-hint">Operator, location, radio & notes</span>
+            </summary>
+            <div class="details-content">
               <div class="field-grid details-grid">
+                <label>Operator / station <input name="name" placeholder="Name or station"></label>
+                <label>Maidenhead locator <input name="gridLocator" placeholder="FN54"></label>
                 <label>City <input name="city"></label>
                 <label>Province / state <input name="province"></label>
                 <label>Country <input name="country"></label>
                 <label class="free-detail">Frequency <input name="frequency" placeholder="14.205 MHz"></label>
                 <label class="free-detail">Band <input name="band" placeholder="20m" list="bands"></label>
                 <label class="free-detail">Mode <input name="radioMode" placeholder="SSB" list="modes"></label>
-                <label>Signal sent <input name="rstSent" placeholder="59"></label>
-                <label>Signal received <input name="rstReceived" placeholder="57"></label>
                 <label>Power <input name="power" placeholder="100 W"></label>
                 <label>Antenna <input name="antenna" placeholder="Dipole"></label>
+                <label class="heard-toggle detail-heard">
+                  <input type="checkbox" name="heardOnly">
+                  <span>Heard only</span>
+                </label>
                 <label class="wide-field">Comments <textarea name="comments" rows="2" placeholder="Traffic, topic, propagation, memorable details…"></textarea></label>
               </div>
             </div>
-          </div>
+          </details>
 
           <div class="form-actions">
-            <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+            <p class="save-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to log now · <kbd>Enter</kbd> selects a suggestion</p>
             <div>
               <button class="secondary-button" type="button" id="clearButton">Clear</button>
               <button class="primary-button" type="submit" id="saveButton">
-                <span>Log QSO</span>
+                <span>Log contact</span>
                 <span aria-hidden="true">↗</span>
               </button>
             </div>
           </div>
         </form>
+
+        <section class="confirmation-panel" id="saveConfirmation" hidden aria-labelledby="creationTitle">
+          <div class="creation-summary" id="creationSummary">
+            <div class="creation-check" id="confirmationIcon" aria-hidden="true">✓</div>
+            <div class="creation-copy">
+              <strong id="creationTitle"></strong>
+              <p id="formMessage" class="form-message" role="status" aria-live="polite" aria-atomic="true"></p>
+              <span id="creationDetails"></span>
+              <span class="confirmation-milestone" id="confirmationMilestone" hidden></span>
+            </div>
+            <div class="creation-actions">
+              <button class="text-button" id="undoCreationButton" type="button" hidden>Undo</button>
+              <button class="text-button" id="addNoteButton" type="button" hidden>Add a note</button>
+            </div>
+          </div>
+          <form class="quick-note" id="quickNoteForm" hidden>
+            <label>
+              QSO note
+              <textarea id="quickNoteInput" rows="2" maxlength="4000" placeholder="Add a memorable detail…"></textarea>
+            </label>
+            <div class="quick-note-actions">
+              <button class="secondary-button" id="cancelNoteButton" type="button">Cancel</button>
+              <button class="primary-button" type="submit">
+                <span>Save note</span>
+              </button>
+            </div>
+          </form>
+        </section>
       </section>
+
+      <dialog class="net-context-dialog" id="netContextDialog" aria-labelledby="netContextTitle">
+        <form id="netContextForm">
+          <div class="qso-dialog-heading">
+            <div>
+              <p class="eyebrow">CONTEXT CHANGE</p>
+              <h2 id="netContextTitle">Record a setup change</h2>
+            </div>
+            <button class="dialog-close" id="closeNetContextDialog" type="button" aria-label="Close setup editor">×</button>
+          </div>
+          <p>Earlier check-ins keep their original frequency, band and mode.</p>
+          <div class="field-grid net-grid">
+            <label>Frequency <input name="frequency" required></label>
+            <label>Band <input name="band" list="bands" required></label>
+            <label>Mode <input name="radioMode" list="modes" required></label>
+          </div>
+          <p class="page-message" id="netContextStatus" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="cancelNetContextButton" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Save dated change</button>
+          </div>
+        </form>
+      </dialog>
+
+      <details class="activity-intro" id="activityPanel">
+        <summary class="activity-bar">
+          <span><span class="live-dot" aria-hidden="true"></span>Activity</span>
+          <span class="activity-bar-preview">Statistics and personal goals</span>
+        </summary>
+        <div class="activity-expanded">
+          <div class="activity-heading">
+            <div>
+              <p class="eyebrow">TODAY AT A GLANCE</p>
+              <h2 id="activityHeading">Your recent activity</h2>
+            </div>
+          </div>
+          <div class="activity-grid">
+            <article class="activity-card" data-stat="today">
+              <span class="activity-icon" aria-hidden="true">
+                <iconify-icon icon="mdi:calendar-check-outline"></iconify-icon>
+              </span>
+              <p>Contacts today</p>
+              <strong id="todayContactCount">0</strong>
+              <small id="todayContactHint">Your first contact is ready to log</small>
+            </article>
+            <article class="activity-card" data-stat="latest">
+              <span class="activity-icon" aria-hidden="true">
+                <iconify-icon icon="mdi:clock-outline"></iconify-icon>
+              </span>
+              <p>Latest contact</p>
+              <strong id="latestContact">—</strong>
+              <small id="latestContactHint">No contacts yet</small>
+            </article>
+            <article class="activity-card" data-stat="bands">
+              <span class="activity-icon" aria-hidden="true">
+                <iconify-icon icon="mdi:radio"></iconify-icon>
+              </span>
+              <p>Active bands</p>
+              <strong id="activeBands">—</strong>
+              <small id="activeBandsHint">Today’s frequencies will appear here</small>
+            </article>
+            <article class="activity-card" data-stat="reach">
+              <span class="activity-icon" aria-hidden="true">
+                <iconify-icon icon="mdi:earth"></iconify-icon>
+              </span>
+              <p>Reach</p>
+              <strong id="reachCount">—</strong>
+              <small id="reachHint">Regions and countries logged today</small>
+            </article>
+          </div>
+          <section class="goal-summary" id="goalSummary" aria-labelledby="goalHeading" hidden>
+            <div class="goal-heading">
+              <div>
+                <p class="eyebrow">YOUR PACE</p>
+                <h2 id="goalHeading">Personal goals</h2>
+              </div>
+              <button class="text-button" id="customizeGoalsButton" type="button">Adjust goals</button>
+            </div>
+            <div class="goal-progress-list" id="goalProgress"></div>
+          </section>
+        </div>
+      </details>
 
       <section class="logbook" aria-labelledby="logbookHeading">
         <div class="logbook-heading">
@@ -167,14 +336,244 @@
           </div>
           <p><strong id="qsoCount">0</strong> entries <span aria-hidden="true">·</span> stored on this server</p>
         </div>
+        <div class="logbook-tools" aria-label="Logbook search and filters">
+          <label class="logbook-search">
+            Search logbook
+            <span>
+              <iconify-icon icon="mdi:magnify" aria-hidden="true"></iconify-icon>
+              <input id="logbookSearch" type="search" placeholder="Callsign, place, band, note…">
+            </span>
+          </label>
+          <div class="quick-filters" aria-label="Quick filters">
+            <button class="filter-button" type="button" data-period="today" aria-pressed="false">Today</button>
+            <button class="filter-button" type="button" data-period="week" aria-pressed="false">This week</button>
+            <button class="filter-button" type="button" data-filter="net" aria-pressed="false">Net</button>
+            <button class="filter-button" type="button" data-filter="heard" aria-pressed="false">Heard</button>
+            <label class="filter-select">
+              <span>Band</span>
+              <select id="bandFilter" aria-label="Filter by band">
+                <option value="">All bands</option>
+              </select>
+            </label>
+            <label class="filter-select">
+              <span>Mode</span>
+              <select id="modeFilter" aria-label="Filter by mode">
+                <option value="">All modes</option>
+              </select>
+            </label>
+            <label class="filter-select">
+              <span>Session</span>
+              <select id="sessionFilter" aria-label="Filter by Net session">
+                <option value="">All sessions</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="filter-summary">
+          <p id="filterStatus" role="status" aria-live="polite"></p>
+          <div id="activeFilters" class="active-filters" aria-label="Active filters"></div>
+          <button id="clearFilters" class="text-button" type="button" hidden>Clear all</button>
+        </div>
         <div id="qsoList" class="qso-list"></div>
         <div id="emptyState" class="empty-state">
-          <span aria-hidden="true">◎</span>
-          <p>No contacts logged yet.</p>
-          <small>Your first timestamp is enough to start.</small>
+          <span class="empty-illustration" aria-hidden="true">
+            <iconify-icon icon="mdi:radio-off"></iconify-icon>
+          </span>
+          <p>The airwaves are quiet here.</p>
+          <small>Your first timestamp is enough to start the log.</small>
+          <button class="primary-button" id="emptyLogButton" type="button">Log the first contact</button>
+        </div>
+        <div id="filterEmptyState" class="empty-state" hidden>
+          <span class="empty-illustration" aria-hidden="true">
+            <iconify-icon icon="mdi:filter-off-outline"></iconify-icon>
+          </span>
+          <p>No contacts match these filters.</p>
+          <small>Clear one filter or broaden your search.</small>
+          <button class="secondary-button" id="emptyFilterButton" type="button">Clear filters</button>
         </div>
       </section>
     </main>
+
+    <dialog class="qso-dialog" id="qsoDialog" aria-labelledby="qsoDialogTitle">
+      <form id="qsoEditForm">
+        <div class="qso-dialog-heading">
+          <div>
+            <p class="eyebrow">QUICK EDIT</p>
+            <h2 id="qsoDialogTitle">Edit contact</h2>
+          </div>
+          <button class="dialog-close" id="closeQsoDialog" type="button" aria-label="Close QSO details">×</button>
+        </div>
+        <p class="qso-dialog-status" id="qsoDialogStatus" role="status" aria-live="polite"></p>
+        <div class="edit-change-summary" id="editChangeSummary" hidden aria-live="polite"></div>
+        <input type="hidden" name="id">
+        <div class="edit-grid">
+          <label>Callsign <input name="callsign" autocapitalize="characters"></label>
+          <label>
+            Timestamp
+            <span class="edit-timestamp-control">
+              <input name="occurredAt" type="datetime-local" required>
+              <select id="editTimestampZone" name="timestampZone" aria-label="Edit timestamp input time zone">
+                <option value="local">Local</option>
+                <option value="utc">UTC</option>
+              </select>
+            </span>
+            <small class="time-zone-preview" id="editTimeZonePreview">Stored and exported as UTC.</small>
+          </label>
+          <label>Operator / station <input name="name"></label>
+          <label>Maidenhead locator <input name="gridLocator"></label>
+          <label>City <input name="city"></label>
+          <label>Province / state <input name="province"></label>
+          <label>Country <input name="country"></label>
+          <label>Frequency <input name="frequency"></label>
+          <label>Band <input name="band" list="bands"></label>
+          <label>Mode <input name="radioMode" list="modes"></label>
+          <label>RST sent <input name="rstSent" maxlength="8"></label>
+          <label>RST received <input name="rstReceived" maxlength="8"></label>
+          <label>Power <input name="power"></label>
+          <label>Antenna <input name="antenna"></label>
+          <label>Net / event <input name="netName"></label>
+          <label>Entry type
+            <select name="entryMode">
+              <option value="free">Free</option>
+              <option value="net">Net</option>
+            </select>
+          </label>
+          <label class="edit-heard">
+            <input type="checkbox" name="heardOnly">
+            <span>Heard only</span>
+          </label>
+          <label class="edit-comments">Comments <textarea name="comments" rows="4" maxlength="4000"></textarea></label>
+        </div>
+        <details class="qso-edit-history" id="qsoEditHistory" hidden>
+          <summary>Local change history</summary>
+          <ol id="qsoEditHistoryList"></ol>
+        </details>
+        <div class="qso-dialog-actions">
+          <button class="danger-text-button" id="deleteQsoButton" type="button">Delete entry</button>
+          <div>
+            <button class="secondary-button" id="cancelQsoEdit" type="button">Close</button>
+            <button class="primary-button" id="saveQsoEdit" type="submit">
+              <span>Save changes</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+      <form id="settingsForm">
+        <div class="settings-heading">
+          <div>
+            <p class="eyebrow">MAKE IT YOURS</p>
+            <h2 id="settingsTitle">Personal settings</h2>
+            <p>Everything here stays in this browser. No account or sync is needed.</p>
+          </div>
+          <button class="dialog-close" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+        </div>
+        <p class="settings-status" id="settingsStatus" role="status" aria-live="polite"></p>
+
+        <section class="settings-section" aria-labelledby="appearanceSettingsHeading">
+          <div>
+            <h3 id="appearanceSettingsHeading">Appearance</h3>
+            <p>Choose a calm look that works on your station.</p>
+          </div>
+          <div class="settings-grid">
+            <label>
+              Theme
+              <select id="preferenceTheme">
+                <option value="system">Use system setting</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            <label class="settings-toggle">
+              <input id="preferenceAnimations" type="checkbox">
+              <span>Allow short interface animations</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="loggingDefaultsHeading">
+          <div>
+            <h3 id="loggingDefaultsHeading">Logging defaults</h3>
+            <p>Use your own reports, or leave them blank to choose 59, 599 or digital defaults from the radio mode.</p>
+          </div>
+          <div class="settings-grid defaults-grid">
+            <label>RST sent <input id="preferenceRstSent" maxlength="8" placeholder="Automatic by mode"></label>
+            <label>RST received <input id="preferenceRstReceived" maxlength="8" placeholder="Automatic by mode"></label>
+            <label>Band <input id="preferenceBand" list="bands" placeholder="20m"></label>
+            <label>Mode <input id="preferenceRadioMode" list="modes" placeholder="SSB"></label>
+            <label>Input time zone
+              <select id="preferenceTimeZone">
+                <option value="local">Local device time</option>
+                <option value="utc">Radio UTC</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="activitySettingsHeading">
+          <div>
+            <h3 id="activitySettingsHeading">Activity summary</h3>
+            <p>Show only the statistics that are useful to you.</p>
+          </div>
+          <div class="settings-check-grid">
+            <label class="settings-toggle"><input type="checkbox" data-preference-stat="today"><span>Contacts today</span></label>
+            <label class="settings-toggle"><input type="checkbox" data-preference-stat="latest"><span>Latest contact</span></label>
+            <label class="settings-toggle"><input type="checkbox" data-preference-stat="bands"><span>Active bands</span></label>
+            <label class="settings-toggle"><input type="checkbox" data-preference-stat="reach"><span>Reach</span></label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="goalSettingsHeading">
+          <div>
+            <h3 id="goalSettingsHeading">Optional goals</h3>
+            <p>Set a quiet target, or leave a goal at zero to hide it.</p>
+          </div>
+          <div class="settings-grid">
+            <label>Contacts per day <input id="preferenceDailyGoal" type="number" min="0" max="500" step="1" inputmode="numeric"></label>
+            <label>Contacts per week <input id="preferenceWeeklyGoal" type="number" min="0" max="500" step="1" inputmode="numeric"></label>
+          </div>
+        </section>
+
+        <section class="settings-section reward-settings" aria-labelledby="rewardSettingsHeading">
+          <div>
+            <h3 id="rewardSettingsHeading">Small rewards</h3>
+            <p>Brief messages can mark new bands, regions, operators, major totals and busy Net sessions. They never block logging.</p>
+          </div>
+          <label class="settings-toggle">
+            <input id="preferenceRewards" type="checkbox">
+            <span>Show milestone messages</span>
+          </label>
+        </section>
+
+        <section class="settings-section data-settings" aria-labelledby="dataSettingsHeading">
+          <div>
+            <h3 id="dataSettingsHeading">Data safety</h3>
+            <p>Back up the logbook, operator notes and Net sessions in one file. Restoring replaces all server data.</p>
+          </div>
+          <div class="data-settings-actions">
+            <button class="secondary-button" id="downloadBackupButton" type="button">Download backup</button>
+            <label class="secondary-button restore-button" for="restoreBackupInput">Restore backup</label>
+            <input id="restoreBackupInput" type="file" accept=".json,application/json" hidden>
+            <small id="dataSafetyStatus" role="status" aria-live="polite"></small>
+          </div>
+        </section>
+
+        <div class="settings-actions">
+          <button class="text-button" id="settingsExportButton" type="button">Export ADIF</button>
+          <div>
+            <button class="secondary-button" id="cancelSettingsButton" type="button">Close</button>
+            <button class="primary-button" type="submit"><span>Save settings</span></button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <button class="quick-log-jump secondary-button" id="quickLogJump" type="button" hidden>
+      <iconify-icon icon="mdi:plus" aria-hidden="true"></iconify-icon>
+      <span>New contact</span>
+    </button>
 
     <footer>
       <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
