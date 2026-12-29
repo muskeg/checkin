@@ -26,13 +26,20 @@ log entries after confirmation.
 The `/lookup` page searches the ISED callsign service without creating a local
 contact or QSO. It shows every returned operator card with personal address,
 club details, and amateur radio qualifications. Partial callsigns are supported
-and can return multiple cards.
+and can return multiple cards. On Android Chrome, the page can be installed as
+a standalone app with a home-screen shortcut when Checkin is served over
+HTTPS. The lookup button becomes available after the browser confirms that the
+app is installable.
 
 Personal settings are stored in the browser and can customize the theme,
 logging defaults, animation, activity statistics, and optional daily or weekly
 goals. Milestone messages for new bands, regions, operators, major totals, and
 busy Net sessions can be disabled independently. ADIF export remains available
 from the logbook header and its settings panel.
+
+The main Checkin log, map, and directory can also be installed separately on
+Android as the `Checkin` app. Its `/` install identity is separate from the
+`Callsign Lookup` app, so both shortcuts can coexist on the home screen.
 
 The quick logger records an explicit local or UTC input time and always shows
 the matching radio UTC and local wall clocks. Internally, QSOs use one ISO UTC

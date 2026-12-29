@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f3f0e8">
     <meta name="description" content="A light, local-first amateur radio QSO logger.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/checkin.webmanifest">
+    <link rel="icon" href="/checkin-icon-192.png" sizes="192x192" type="image/png">
     <title>Checkin — QSO log</title>
     <script src="/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/icons.js"></script>
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/checkin-install.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#callsignInput">Skip to quick log</a>
@@ -39,6 +43,9 @@
     </header>
 
     <main>
+      <button class="secondary-button install-app-button" id="installCheckinApp" type="button" hidden>
+        Install Checkin and create shortcut
+      </button>
       <section class="workspace" aria-labelledby="loggerTitle">
         <div class="mode-row">
           <div class="segmented" aria-label="Logging mode">

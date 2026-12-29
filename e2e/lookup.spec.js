@@ -1,5 +1,63 @@
 import { expect, test } from "@playwright/test";
 
+test("main Checkin app and callsign lookup have separate install identities", async ({ page, request }) => {
+  const checkinResponse = await request.get("/checkin.webmanifest");
+  expect(checkinResponse.ok()).toBeTruthy();
+  const checkinManifest = await checkinResponse.json();
+  expect(checkinManifest).toMatchObject({
+    id: "/",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    short_name: "Checkin",
+  });
+
+  await page.goto("/");
+  await expect.poll(async () => page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    return {
+      scope: new URL(registration.scope).pathname,
+      manifest: new URL(document.querySelector('link[rel="manifest"]').href).pathname,
+    };
+  })).toEqual({
+    scope: "/",
+    manifest: "/checkin.webmanifest",
+  });
+
+  await page.goto("/lookup");
+  await expect.poll(async () => page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    return registrations
+      .map((registration) => new URL(registration.scope).pathname)
+      .sort();
+  })).toEqual(["/", "/lookup"]);
+});
+
+test("callsign lookup exposes an installable standalone app", async ({ page, request }) => {
+  const manifestResponse = await request.get("/lookup.webmanifest");
+  expect(manifestResponse.ok()).toBeTruthy();
+  expect(manifestResponse.headers()["content-type"]).toContain("application/manifest+json");
+
+  const manifest = await manifestResponse.json();
+  expect(manifest).toMatchObject({
+    id: "/lookup",
+    start_url: "/lookup",
+    scope: "/lookup",
+    display: "standalone",
+  });
+  expect(manifest.icons).toEqual(expect.arrayContaining([
+    expect.objectContaining({ sizes: "192x192" }),
+    expect.objectContaining({ sizes: "512x512" }),
+  ]));
+
+  await page.goto("/lookup");
+  await expect.poll(async () => page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    return new URL(registration.scope).pathname;
+  })).toBe("/lookup");
+});
+
 test("callsign lookup displays ISED cards without logging a contact", async ({ page, request }) => {
   await page.route("**/api/callsigns/search?*", (route) => route.fulfill({
     contentType: "application/json",

@@ -425,6 +425,12 @@ h2 {
   letter-spacing: -.045em;
 }
 .page-intro-actions { display: grid; justify-items: end; gap: 12px; }
+.install-lookup-button { width: fit-content; min-height: 42px; }
+.install-app-button {
+  width: fit-content;
+  min-height: 42px;
+  margin: 18px auto 0;
+}
 .back-link {
   display: inline-block;
   color: var(--green);

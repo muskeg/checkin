@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "Checkin Amateur Radio Log",
+  "short_name": "Checkin",
+  "description": "A calm, local-first amateur radio QSO log.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#f3f0e8",
+  "theme_color": "#f3f0e8",
+  "lang": "en-CA",
+  "icons": [
+    {
+      "src": "/checkin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/checkin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

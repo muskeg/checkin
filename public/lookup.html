@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f3f0e8">
     <meta name="description" content="Look up Canadian amateur radio callsigns without logging a contact.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/lookup.webmanifest">
+    <link rel="icon" href="/lookup-icon-192.png" sizes="192x192" type="image/png">
     <title>Checkin — Callsign lookup</title>
     <script src="/theme-bootstrap.js"></script>
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/icons.js"></script>
     <script type="module" src="/lookup-page.js"></script>
+    <script type="module" src="/lookup-install.js"></script>
   </head>
   <body class="lookup-page">
     <a class="skip-link" href="#lookupHeading">Skip to callsign lookup</a>
@@ -46,6 +50,9 @@
         </div>
         <div class="page-intro-actions">
           <a class="back-link" data-back-to-origin data-back-to-logbook href="/">← Back to logbook</a>
+          <button class="secondary-button install-lookup-button" id="installLookupApp" type="button" hidden>
+            Install and create shortcut
+          </button>
           <p class="intro-copy">Search ISED records without adding an operator or QSO to your log.</p>
         </div>
       </section>
