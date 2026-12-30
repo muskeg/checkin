@@ -19,7 +19,7 @@ export function syncThemeControl(button, meta) {
   button.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
   button.querySelector(".theme-icon").textContent = isDark ? "☀" : "☾";
   button.querySelector(".theme-label").textContent = isDark ? "Light" : "Dark";
-  meta.content = isDark ? "#141416" : "#F4F4F2";
+  meta.content = "#11192C";
 }
 
 export function initializeThemeControl({
