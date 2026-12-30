@@ -6,6 +6,7 @@
   --palette-muted: #55555A;
   --palette-line: #C9C9C6;
   --palette-accent: #2F6B63;
+  --palette-red: #E03300 ;
   --ink: var(--palette-ink);
   --muted: var(--palette-muted);
   --paper: var(--palette-paper);
@@ -14,7 +15,7 @@
   --acid: var(--palette-accent);
   --orange: var(--palette-accent);
   --green: var(--palette-accent);
-  --red: var(--palette-ink);
+  --red: var(--palette-red);
   --control: #EBEBE9;
   --net: #F0F0EE;
   --net-border: var(--palette-line);
@@ -1512,8 +1513,8 @@ textarea { resize: vertical; min-height: 43px; }
   min-height: 46px;
   padding: 0 20px;
   color: #fff;
-  background: var(--red);
-  border: 1px solid var(--red);
+  background: var(--palette-red);
+  border: 1px solid var(--palette-red);
   font-size: 12px;
   font-weight: 600;
 }
