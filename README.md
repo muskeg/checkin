@@ -91,7 +91,8 @@ docker compose down
 The CI workflow runs tests, builds the Docker image, and smoke-tests its health
 endpoint for every pull request and push to `main`. Pushes to `main` and `v*`
 tags publish multi-architecture `linux/amd64` and `linux/arm64` images to
-`ghcr.io/muskeg/checkin`.
+`ghcr.io/muskeg/checkin`. A successful push to `main` also commits the
+deployment manifest pinned to that build's immutable `sha-<commit>` image tag.
 
 To build locally:
 
@@ -114,9 +115,11 @@ kubectl -n checkin rollout status deployment/checkin
 kubectl -n checkin port-forward service/checkin 3000:80
 ```
 
-Open <http://localhost:3000>. For production ingress, TLS, or gateway exposure,
-route traffic to the `checkin` service on port `80`. To deploy an image other
-than `latest`, set the image in the Kustomize overlay or run:
+Open <http://localhost:3000>. The CI workflow promotes successful `main` builds
+by pinning the deployment manifest to their immutable image tag. For production
+ingress, TLS, or gateway exposure, route traffic to the `checkin` service on
+port `80`. To deploy a different image manually, set the image in the Kustomize
+overlay or run:
 
 ```bash
 cd deploy/kubernetes
