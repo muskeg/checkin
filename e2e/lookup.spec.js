@@ -60,7 +60,7 @@ test("callsign lookup exposes an installable standalone app", async ({ page, req
   })).toBe("/lookup");
 });
 
-test("callsign lookup displays ISED cards without logging a contact", async ({ page, request }) => {
+test("callsign lookup searches as you type without logging a contact", async ({ page, request }) => {
   await page.route("**/api/callsigns/search?*", (route) => route.fulfill({
     contentType: "application/json",
     body: JSON.stringify({
@@ -106,7 +106,6 @@ test("callsign lookup displays ISED cards without logging a contact", async ({ p
 
   await page.goto("/lookup");
   await page.getByRole("searchbox", { name: "Callsign or prefix" }).fill("va1aa");
-  await page.getByRole("button", { name: "Look up" }).click();
 
   await expect(page.locator(".lookup-card")).toHaveCount(2);
   await expect(page.locator(".lookup-card").first()).toContainText("Bill McFadden");

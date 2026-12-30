@@ -10,6 +10,9 @@ const list = document.querySelector("#lookupList");
 const emptyState = document.querySelector("#lookupEmpty");
 const errorMessage = document.querySelector("#lookupError");
 const parameters = new URLSearchParams(location.search);
+let searchTimer;
+let searchController;
+let searchVersion = 0;
 
 initializeThemeControl({
   button: document.querySelector("#themeButton"),
@@ -88,34 +91,48 @@ function renderRecords(records) {
 }
 
 async function search(query, { updateUrl = true } = {}) {
+  clearTimeout(searchTimer);
+  searchController?.abort();
+  const version = ++searchVersion;
   const normalized = query.trim().toUpperCase();
   input.value = normalized;
   if (normalized.length < 2) {
+    button.disabled = false;
     status.textContent = "Enter at least two characters to search.";
     list.innerHTML = "";
+    list.removeAttribute("aria-busy");
     emptyState.hidden = true;
     errorMessage.hidden = true;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      url.searchParams.delete("q");
+      history.replaceState(null, "", `${url.pathname}${url.search}`);
+    }
     return;
   }
 
   button.disabled = true;
-  input.disabled = true;
   status.textContent = `Looking up ${normalized}…`;
   emptyState.hidden = true;
   errorMessage.hidden = true;
+  list.innerHTML = "";
   list.setAttribute("aria-busy", "true");
+  const controller = new AbortController();
+  searchController = controller;
   try {
     const { result } = await requestJson(
       `/api/callsigns/search?q=${encodeURIComponent(normalized)}`,
-      {},
+      { signal: controller.signal },
       {
         name: "callsign-lookup",
         timeoutMs: 7000,
         onSlow: () => {
+          if (controller.signal.aborted || version !== searchVersion) return;
           status.textContent = `The ISED directory is still searching for ${normalized}…`;
         },
       },
     );
+    if (controller.signal.aborted || version !== searchVersion) return;
     renderRecords(result.records);
     emptyState.hidden = result.records.length > 0;
     const shown = result.records.length;
@@ -128,15 +145,17 @@ async function search(query, { updateUrl = true } = {}) {
       history.replaceState(null, "", `${url.pathname}${url.search}`);
     }
   } catch (error) {
+    if (controller.signal.aborted || version !== searchVersion || error.name === "AbortError") return;
     renderRecords([]);
     status.textContent = "Lookup unavailable";
     errorMessage.textContent = error.message;
     errorMessage.hidden = false;
   } finally {
-    button.disabled = false;
-    input.disabled = false;
-    list.removeAttribute("aria-busy");
-    input.focus();
+    if (version === searchVersion) {
+      searchController = null;
+      button.disabled = false;
+      list.removeAttribute("aria-busy");
+    }
   }
 }
 
@@ -147,6 +166,23 @@ form.addEventListener("submit", (event) => {
 
 input.addEventListener("input", () => {
   input.value = input.value.toUpperCase();
+  clearTimeout(searchTimer);
+  searchController?.abort();
+  searchVersion += 1;
+  button.disabled = false;
+  list.removeAttribute("aria-busy");
+
+  const normalized = input.value.trim();
+  if (normalized.length < 2) {
+    search(normalized);
+    return;
+  }
+
+  list.innerHTML = "";
+  emptyState.hidden = true;
+  errorMessage.hidden = true;
+  status.textContent = "Searching…";
+  searchTimer = setTimeout(() => search(normalized), 120);
 });
 
 const initialQuery = parameters.get("q") || "";
