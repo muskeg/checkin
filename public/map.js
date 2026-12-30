@@ -388,16 +388,21 @@ export async function renderLocationMap(qsos, container, status, options = {}) {
 
   const stationCoordinates = maidenheadToCoordinates(options.localLocator);
   if (stationCoordinates) {
+    const mapAccent = getComputedStyle(document.documentElement)
+      .getPropertyValue("--orange")
+      .trim();
     L.circleMarker(stationCoordinates, {
       radius: 8,
-      color: "#d95d2a",
+      color: mapAccent,
       weight: 3,
-      fillColor: "#fff",
+      fillColor: getComputedStyle(document.documentElement)
+        .getPropertyValue("--surface")
+        .trim(),
       fillOpacity: 1,
     }).addTo(stationLayer).bindPopup(`Your station · ${String(options.localLocator).toUpperCase()}`);
     for (const group of groups) {
       L.polyline([stationCoordinates, group.coordinates], {
-        color: "#d95d2a",
+        color: mapAccent,
         weight: 1.25,
         opacity: 0.58,
         dashArray: "4 6",

@@ -32,6 +32,8 @@ and empty states.
 
 ## Color
 
+The interface palette uses Carbon Black (`#172121`), Charcoal Blue (`#444554`),
+Rosy Granite (`#7f7b82`), Lilac Ash (`#bfacb5`) and Almond Silk (`#e5d0cc`).
 Theme tokens live in `:root` and `:root[data-theme="dark"]`. Brand, success,
 warning and destructive actions use dedicated tokens. Band colors are:
 

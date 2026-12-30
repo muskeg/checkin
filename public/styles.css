@@ -1,46 +1,46 @@
 :root {
   color-scheme: light;
-  --ink: #17231d;
-  --muted: #6f776f;
-  --paper: #f3f0e8;
-  --surface: #fffefa;
-  --line: #d3d5ca;
-  --acid: #d9f45f;
-  --orange: #e66e3f;
-  --green: #315d45;
-  --red: #b94b3d;
-  --control: #e9e8e1;
-  --net: #eef6c9;
-  --net-border: #c9d47f;
-  --net-note: #54612b;
-  --label: #4f5a53;
-  --input-line: #acb2a8;
-  --placeholder: #acb1a8;
-  --actions: #f8f7f2;
-  --tag: #dceadb;
+  --ink: #172121;
+  --muted: #444554;
+  --paper: #bfacb5;
+  --surface: #e5d0cc;
+  --line: #7f7b82;
+  --acid: #bfacb5;
+  --orange: #444554;
+  --green: #172121;
+  --red: #172121;
+  --control: #bfacb5;
+  --net: #e5d0cc;
+  --net-border: #7f7b82;
+  --net-note: #444554;
+  --label: #444554;
+  --input-line: #7f7b82;
+  --placeholder: #444554;
+  --actions: #e5d0cc;
+  --tag: #bfacb5;
   --footer: var(--paper);
   --footer-text: var(--muted);
-  --primary: #17231d;
-  --primary-text: #fffefa;
-  --primary-hover: #2b3d33;
-  --warning: #806520;
-  --shadow: 0 20px 60px rgba(27, 41, 33, 0.08);
-  --popover: #17231d;
-  --popover-hover: #2a392f;
-  --popover-text: #e7ebe7;
-  --popover-muted: #9ba79f;
-  --popover-line: #35433b;
-  --popover-border: #536159;
-  --hf: #815000;
-  --hf-bg: #fff0c9;
-  --vhf: #006c67;
-  --vhf-bg: #d8f2ed;
-  --digital: #623b9a;
-  --digital-bg: #eee4fb;
-  --neutral-chip: #4f5a53;
-  --neutral-chip-bg: #eceee9;
-  --success: #17633c;
-  --success-bg: #d9f1e1;
+  --primary: #172121;
+  --primary-text: #e5d0cc;
+  --primary-hover: #444554;
+  --warning: #444554;
+  --shadow: 0 20px 60px rgba(23, 33, 33, 0.12);
+  --popover: #172121;
+  --popover-hover: #444554;
+  --popover-text: #e5d0cc;
+  --popover-muted: #bfacb5;
+  --popover-line: #444554;
+  --popover-border: #7f7b82;
+  --hf: #172121;
+  --hf-bg: #bfacb5;
+  --vhf: #172121;
+  --vhf-bg: #e5d0cc;
+  --digital: #172121;
+  --digital-bg: #bfacb5;
+  --neutral-chip: #172121;
+  --neutral-chip-bg: #bfacb5;
+  --success: #172121;
+  --success-bg: #bfacb5;
   --font-sans: "Avenir Next", "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, monospace;
   --space-1: 4px;
@@ -53,8 +53,8 @@
   --radius-sm: 2px;
   --radius-md: 6px;
   --radius-pill: 999px;
-  --shadow-sm: 0 8px 24px rgba(27, 41, 33, 0.08);
-  --shadow-md: 0 20px 60px rgba(27, 41, 33, 0.08);
+  --shadow-sm: 0 8px 24px rgba(23, 33, 33, 0.12);
+  --shadow-md: 0 20px 60px rgba(23, 33, 33, 0.12);
   --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.28);
   --duration-fast: 120ms;
   --duration-normal: 180ms;
@@ -63,47 +63,47 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #e8eee8;
-  --muted: #a0aaa2;
-  --paper: #0e1511;
-  --surface: #161e19;
-  --line: #354039;
-  --acid: #cce955;
-  --orange: #ff8a5b;
-  --green: #9bc9a8;
-  --red: #ff8d7f;
-  --control: #242e28;
-  --net: #202c19;
-  --net-border: #465931;
-  --net-note: #b8c98a;
-  --label: #b6c0b8;
-  --input-line: #58645c;
-  --placeholder: #727e76;
-  --actions: #121a15;
-  --tag: #263b2d;
+  --ink: #e5d0cc;
+  --muted: #e5d0cc;
+  --paper: #172121;
+  --surface: #444554;
+  --line: #7f7b82;
+  --acid: #e5d0cc;
+  --orange: #e5d0cc;
+  --green: #e5d0cc;
+  --red: #e5d0cc;
+  --control: #172121;
+  --net: #172121;
+  --net-border: #7f7b82;
+  --net-note: #e5d0cc;
+  --label: #e5d0cc;
+  --input-line: #7f7b82;
+  --placeholder: #e5d0cc;
+  --actions: #172121;
+  --tag: #172121;
   --footer: var(--paper);
   --footer-text: var(--muted);
-  --primary: #d9f45f;
-  --primary-text: #17231d;
-  --primary-hover: #e3fa7b;
-  --warning: #e2c46e;
+  --primary: #e5d0cc;
+  --primary-text: #172121;
+  --primary-hover: #bfacb5;
+  --warning: #e5d0cc;
   --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-  --popover: #111915;
-  --popover-hover: #243329;
-  --popover-text: #e8eee8;
-  --popover-muted: #aab6ad;
-  --popover-line: #34433a;
-  --popover-border: #526259;
-  --hf: #ffd18a;
-  --hf-bg: #47361e;
-  --vhf: #8de0d4;
-  --vhf-bg: #153b38;
-  --digital: #d2b4ff;
-  --digital-bg: #33264a;
-  --neutral-chip: #c0cac2;
-  --neutral-chip-bg: #28322c;
-  --success: #a8e0b9;
-  --success-bg: #1b3825;
+  --popover: #172121;
+  --popover-hover: #444554;
+  --popover-text: #e5d0cc;
+  --popover-muted: #bfacb5;
+  --popover-line: #444554;
+  --popover-border: #7f7b82;
+  --hf: #e5d0cc;
+  --hf-bg: #172121;
+  --vhf: #e5d0cc;
+  --vhf-bg: #172121;
+  --digital: #e5d0cc;
+  --digital-bg: #172121;
+  --neutral-chip: #e5d0cc;
+  --neutral-chip-bg: #172121;
+  --success: #e5d0cc;
+  --success-bg: #172121;
 }
 
 * { box-sizing: border-box; }
@@ -921,17 +921,19 @@ textarea { resize: vertical; min-height: 43px; }
 
 .leaflet-popup-content strong { display: block; margin-bottom: 4px; font-family: "SFMono-Regular", Consolas, monospace; }
 .leaflet-popup-content .map-popup { display: grid; gap: 10px; min-width: 190px; }
-.map-popup section + section { padding-top: 9px; border-top: 1px solid #d8ddd9; }
-.map-popup a { color: #1b6f48; }
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip { color: var(--ink); background: var(--surface); }
+.map-popup section + section { padding-top: 9px; border-top: 1px solid var(--line); }
+.map-popup a { color: var(--green); }
 .map-popup-operator { display: block; margin-top: 5px; font-size: 12px; }
-.map-popup p { margin: 0; color: #68726c; font-size: 12px; }
-.map-popup .map-popup-summary { color: #263d31; font-weight: 700; }
+.map-popup p { margin: 0; color: var(--muted); font-size: 12px; }
+.map-popup .map-popup-summary { color: var(--ink); font-weight: 700; }
 .checkin-map-marker.leaflet-marker-icon {
   display: grid;
   place-items: center;
-  color: #fff;
-  background: #1c6b48;
-  border: 3px solid #fff;
+  color: var(--primary-text);
+  background: var(--primary);
+  border: 3px solid var(--surface);
   border-radius: 50%;
   box-shadow: 0 3px 14px rgba(0, 0, 0, .34);
   font: 700 12px "SFMono-Regular", Consolas, monospace;
@@ -940,7 +942,7 @@ textarea { resize: vertical; min-height: 43px; }
   display: block;
   line-height: 1;
 }
-.leaflet-container { color: #17231d; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+.leaflet-container { color: var(--ink); font-family: "Avenir Next", "Segoe UI", sans-serif; }
 .leaflet-control-zoom a {
   display: grid;
   place-items: center;
@@ -1329,7 +1331,7 @@ textarea { resize: vertical; min-height: 43px; }
 }
 .qso-action-link:hover, .qso-action-link:focus-visible { color: var(--green); background: var(--tag); outline: 0; }
 .qso-action-link iconify-icon { width: 17px; height: 17px; }
-.delete-button { width: 44px; height: 44px; color: #9ba099; background: none; border: 0; font-size: 21px; }
+.delete-button { width: 44px; height: 44px; color: var(--muted); background: none; border: 0; font-size: 21px; }
 .delete-button:hover { color: var(--red); }
 .qso-more { border-top: 1px solid transparent; }
 .qso-more summary {
