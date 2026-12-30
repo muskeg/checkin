@@ -32,10 +32,12 @@ and empty states.
 
 ## Color
 
-The interface palette uses Carbon Black (`#172121`), Charcoal Blue (`#444554`),
-Rosy Granite (`#7f7b82`), Lilac Ash (`#bfacb5`) and Almond Silk (`#e5d0cc`).
-Theme tokens live in `:root` and `:root[data-theme="dark"]`. Brand, success,
-warning and destructive actions use dedicated tokens. Band colors are:
+The interface palette uses Stone (`#4E4D4A`), Charcoal (`#353432`), Meadow
+Green (`#94BA65`), Signal Cyan (`#2790B0`) and Deep Blue (`#2B4E72`). The base
+colors are exposed as `--palette-*` tokens; light and dark surfaces use tints
+of the palette where additional contrast is needed. Theme tokens live in
+`:root` and `:root[data-theme="dark"]`. Brand, success, warning and destructive
+actions use dedicated tokens. Band colors are:
 
 | Category | Tokens |
 | --- | --- |
