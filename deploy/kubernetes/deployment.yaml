@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: checkin
-          image: ghcr.io/muskeg/checkin:sha-c4157e19fb3d278da33a14e5a66860060f827b44
+          image: ghcr.io/muskeg/checkin:sha-f92dfc8f656206b4ed247b0e19e86569b1632418
           imagePullPolicy: Always
           ports:
             - name: http
