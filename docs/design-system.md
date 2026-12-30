@@ -32,12 +32,14 @@ and empty states.
 
 ## Color
 
-The interface palette uses Stone (`#4E4D4A`), Charcoal (`#353432`), Meadow
-Green (`#94BA65`), Signal Cyan (`#2790B0`) and Deep Blue (`#2B4E72`). The base
-colors are exposed as `--palette-*` tokens; light and dark surfaces use tints
-of the palette where additional contrast is needed. Theme tokens live in
-`:root` and `:root[data-theme="dark"]`. Brand, success, warning and destructive
-actions use dedicated tokens. Band colors are:
+The interface is monochrome: a neutral scale of Paper (`#F4F4F2`), Surface
+(`#FCFCFB`), Ink (`#1C1C1E`), Muted (`#55555A`) and Line (`#C9C9C6`) in light
+mode, with the dark theme inverting the same scale. A single muted teal accent
+(`#2F6B63` light, `#7FB5AC` dark) is reserved for primary actions, the focus
+ring, success and live states, and the VHF band chip. The base colors are
+exposed as `--palette-*` tokens. Theme tokens live in `:root` and
+`:root[data-theme="dark"]`. Brand, success, warning and destructive actions use
+dedicated tokens. Band colors are:
 
 | Category | Tokens |
 | --- | --- |
