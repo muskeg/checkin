@@ -7,7 +7,7 @@ mode. The live banner tracks duration and check-ins, while ending a session
 keeps its summary and station context without changing earlier entries.
 
 Canadian callsigns autocomplete through the
-[Canada Callsigns API](https://callsigns.k8s.muskegg.com/api/), while local
+[Canada Callsigns API](https://github.com/muskeg/canada-callsigns), while local
 contacts and QSOs are persisted in `data/checkin.json`.
 
 The `/map` page plots logged locations with Maidenhead locator coordinates

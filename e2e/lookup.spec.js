@@ -13,6 +13,7 @@ test("main Checkin app and callsign lookup have separate install identities", as
   });
 
   await page.goto("/");
+  await expect(page.getByText("Install Checkin and create shortcut")).toHaveCount(0);
   await expect.poll(async () => page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
     return {
@@ -25,6 +26,7 @@ test("main Checkin app and callsign lookup have separate install identities", as
   });
 
   await page.goto("/lookup");
+  await expect(page.getByText("Install and create shortcut")).toHaveCount(0);
   await expect.poll(async () => page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const registrations = await navigator.serviceWorker.getRegistrations();

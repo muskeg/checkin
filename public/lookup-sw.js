@@ -1,4 +1,4 @@
-const CACHE_NAME = "checkin-lookup-v1";
+const CACHE_NAME = "checkin-lookup-v2";
 const APP_SHELL = [
   "/lookup",
   "/lookup.html",
