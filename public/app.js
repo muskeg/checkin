@@ -855,8 +855,8 @@ function renderActivity() {
   renderGoalProgress();
   todayContactCount.textContent = activity.todayCount;
   todayContactHint.textContent = activity.todayCount
-    ? `${activity.todayCount === 1 ? "One new" : activity.todayCount + " new"} contact${activity.todayCount === 1 ? "" : "s"} on the air`
-    : "Your first contact is ready to log";
+    ? `${activity.todayCount} contact${activity.todayCount === 1 ? "" : "s"} logged`
+    : "No contacts today";
 
   if (activity.latest) {
     const timestamp = formatTimestamp(activity.latest.occurredAt);
@@ -870,7 +870,7 @@ function renderActivity() {
   activeBands.textContent = activity.bands.length ? activity.bands.join(" · ") : "—";
   activeBandsHint.textContent = activity.bands.length
     ? `${activity.bands.length} band${activity.bands.length === 1 ? "" : "s"} active today`
-    : "Today’s frequencies will appear here";
+    : "No bands logged today";
 
   reachCount.textContent = activity.reach.length ? activity.reach.length : "—";
   reachHint.textContent = activity.reach.length

@@ -45,8 +45,7 @@
     <main>
       <section class="intro page-intro">
         <div>
-          <p class="eyebrow">SIGNALS ON THE MAP</p>
-          <h1>Where the log reaches</h1>
+          <h1>Contact map</h1>
         </div>
         <a class="back-link" data-back-to-origin data-back-to-logbook href="/">← Back to logbook</a>
       </section>
@@ -127,15 +126,15 @@
           <span class="empty-illustration" aria-hidden="true">
             <iconify-icon icon="mdi:map-marker-path"></iconify-icon>
           </span>
-          <p>No signals on the map yet.</p>
+          <p>No contacts on the map yet.</p>
           <small>Log a contact with a locator or location to add its first point.</small>
           <a class="primary-button empty-action" href="/">Log a contact</a>
         </div>
         <div class="map-detail-grid">
           <form class="local-station-form" id="localStationForm">
             <div>
-              <p class="eyebrow">YOUR STATION</p>
-              <h3>Show paths from home</h3>
+              <p class="eyebrow">LOCAL STATION</p>
+              <h3>Show paths from this station</h3>
               <p id="localStationHelp">A Maidenhead locator is stored only in this browser.</p>
             </div>
             <label>
@@ -157,14 +156,14 @@
             </div>
           </section>
         </div>
-        <p class="map-note">Location lookups are cached in this browser and limited to one uncached request per second. Add a locator or location to an entry from the logbook to place it here.</p>
+        <p class="map-note">Location lookups are cached in this browser and limited to one uncached request per second. Add a locator or location to a logbook entry to place it on the map.</p>
       </section>
       <p id="mapError" class="page-message error" role="status" aria-live="polite" hidden></p>
     </main>
 
     <footer>
-      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
-      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+      <p>CHECKIN</p>
+      <p>ISED data: <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
     </footer>
   </body>
 </html>

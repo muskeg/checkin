@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Checkin Amateur Radio Log",
   "short_name": "Checkin",
-  "description": "A calm, local-first amateur radio QSO log.",
+  "description": "A local-first amateur radio QSO log.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

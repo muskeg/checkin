@@ -57,7 +57,7 @@
             <div class="net-heading">
               <div>
                 <p class="eyebrow">NET SESSION SETUP</p>
-                <h2>Prepare a fast check-in line</h2>
+                <h2>Set up a Net session</h2>
               </div>
               <button type="button" class="secondary-button" id="lockNetButton">Start session</button>
             </div>
@@ -140,8 +140,7 @@
             <div class="section-content">
               <div class="section-heading">
                 <div>
-                  <p class="eyebrow">QUICK LOG</p>
-                  <h1 id="loggerTitle">Log the contact</h1>
+                  <h1 id="loggerTitle">Log a contact</h1>
                 </div>
               </div>
 
@@ -204,18 +203,17 @@
                   <input type="checkbox" name="heardOnly">
                   <span>Heard only</span>
                 </label>
-                <label class="wide-field">Comments <textarea name="comments" rows="2" placeholder="Traffic, topic, propagation, memorable details…"></textarea></label>
+                <label class="wide-field">Comments <textarea name="comments" rows="2" placeholder="Traffic, topic, propagation or other notes…"></textarea></label>
               </div>
             </div>
           </details>
 
           <div class="form-actions">
-            <p class="save-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to log now · <kbd>Enter</kbd> selects a suggestion</p>
+            <p class="save-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to log · <kbd>Enter</kbd> selects a suggestion</p>
             <div>
               <button class="secondary-button" type="button" id="clearButton">Clear</button>
               <button class="primary-button" type="submit" id="saveButton">
                 <span>Log contact</span>
-                <span aria-hidden="true">↗</span>
               </button>
             </div>
           </div>
@@ -238,7 +236,7 @@
           <form class="quick-note" id="quickNoteForm" hidden>
             <label>
               QSO note
-              <textarea id="quickNoteInput" rows="2" maxlength="4000" placeholder="Add a memorable detail…"></textarea>
+              <textarea id="quickNoteInput" rows="2" maxlength="4000" placeholder="Add a note…"></textarea>
             </label>
             <div class="quick-note-actions">
               <button class="secondary-button" id="cancelNoteButton" type="button">Cancel</button>
@@ -281,8 +279,7 @@
         <div class="activity-expanded">
           <div class="activity-heading">
             <div>
-              <p class="eyebrow">TODAY AT A GLANCE</p>
-              <h2 id="activityHeading">Your recent activity</h2>
+              <h2 id="activityHeading">Activity</h2>
             </div>
           </div>
           <div class="activity-grid">
@@ -292,7 +289,7 @@
               </span>
               <p>Contacts today</p>
               <strong id="todayContactCount">0</strong>
-              <small id="todayContactHint">Your first contact is ready to log</small>
+              <small id="todayContactHint">No contacts today</small>
             </article>
             <article class="activity-card" data-stat="latest">
               <span class="activity-icon" aria-hidden="true">
@@ -308,7 +305,7 @@
               </span>
               <p>Active bands</p>
               <strong id="activeBands">—</strong>
-              <small id="activeBandsHint">Today’s frequencies will appear here</small>
+              <small id="activeBandsHint">No bands logged today</small>
             </article>
             <article class="activity-card" data-stat="reach">
               <span class="activity-icon" aria-hidden="true">
@@ -322,8 +319,7 @@
           <section class="goal-summary" id="goalSummary" aria-labelledby="goalHeading" hidden>
             <div class="goal-heading">
               <div>
-                <p class="eyebrow">YOUR PACE</p>
-                <h2 id="goalHeading">Personal goals</h2>
+                <h2 id="goalHeading">Goals</h2>
               </div>
               <button class="text-button" id="customizeGoalsButton" type="button">Adjust goals</button>
             </div>
@@ -335,8 +331,7 @@
       <section class="logbook" aria-labelledby="logbookHeading">
         <div class="logbook-heading">
           <div>
-            <p class="eyebrow">TODAY & BEFORE</p>
-            <h2 id="logbookHeading">The logbook</h2>
+            <h2 id="logbookHeading">Logbook</h2>
           </div>
           <p><strong id="qsoCount">0</strong> entries <span aria-hidden="true">·</span> stored on this server</p>
         </div>
@@ -383,9 +378,9 @@
           <span class="empty-illustration" aria-hidden="true">
             <iconify-icon icon="mdi:radio-off"></iconify-icon>
           </span>
-          <p>The airwaves are quiet here.</p>
-          <small>Your first timestamp is enough to start the log.</small>
-          <button class="primary-button" id="emptyLogButton" type="button">Log the first contact</button>
+          <p>No contacts logged.</p>
+          <small>Use the form above to add an entry.</small>
+          <button class="primary-button" id="emptyLogButton" type="button">Log a contact</button>
         </div>
         <div id="filterEmptyState" class="empty-state" hidden>
           <span class="empty-illustration" aria-hidden="true">
@@ -402,7 +397,6 @@
       <form id="qsoEditForm">
         <div class="qso-dialog-heading">
           <div>
-            <p class="eyebrow">QUICK EDIT</p>
             <h2 id="qsoDialogTitle">Edit contact</h2>
           </div>
           <button class="dialog-close" id="closeQsoDialog" type="button" aria-label="Close QSO details">×</button>
@@ -468,9 +462,8 @@
       <form id="settingsForm">
         <div class="settings-heading">
           <div>
-            <p class="eyebrow">MAKE IT YOURS</p>
-            <h2 id="settingsTitle">Personal settings</h2>
-            <p>Everything here stays in this browser. No account or sync is needed.</p>
+            <h2 id="settingsTitle">Preferences</h2>
+            <p>These preferences are stored in this browser.</p>
           </div>
           <button class="dialog-close" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
         </div>
@@ -479,7 +472,7 @@
         <section class="settings-section" aria-labelledby="appearanceSettingsHeading">
           <div>
             <h3 id="appearanceSettingsHeading">Appearance</h3>
-            <p>Choose a calm look that works on your station.</p>
+            <p>Choose the theme and motion behavior.</p>
           </div>
           <div class="settings-grid">
             <label>
@@ -531,8 +524,8 @@
 
         <section class="settings-section" aria-labelledby="goalSettingsHeading">
           <div>
-            <h3 id="goalSettingsHeading">Optional goals</h3>
-            <p>Set a quiet target, or leave a goal at zero to hide it.</p>
+            <h3 id="goalSettingsHeading">Goals</h3>
+            <p>Leave a goal at zero to hide it.</p>
           </div>
           <div class="settings-grid">
             <label>Contacts per day <input id="preferenceDailyGoal" type="number" min="0" max="500" step="1" inputmode="numeric"></label>
@@ -542,8 +535,8 @@
 
         <section class="settings-section reward-settings" aria-labelledby="rewardSettingsHeading">
           <div>
-            <h3 id="rewardSettingsHeading">Small rewards</h3>
-            <p>Brief messages can mark new bands, regions, operators, major totals and busy Net sessions. They never block logging.</p>
+            <h3 id="rewardSettingsHeading">Milestones</h3>
+            <p>Show notices for new bands, regions, operators and contact totals.</p>
           </div>
           <label class="settings-toggle">
             <input id="preferenceRewards" type="checkbox">
@@ -580,8 +573,8 @@
     </button>
 
     <footer>
-      <p>CHECKIN <span>—</span> a calm log for amateur radio</p>
-      <p>ISED directory data via <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
+      <p>CHECKIN</p>
+      <p>ISED data: <a href="https://callsigns.k8s.muskegg.com/api/">Canada Callsigns API</a></p>
     </footer>
 
     <datalist id="bands">

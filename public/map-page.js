@@ -203,8 +203,8 @@ async function renderMap() {
     locationMap.hidden = true;
     mapEmpty.hidden = false;
     mapEmpty.querySelector("p").textContent = "No contacts to map yet.";
-    mapEmpty.querySelector("small").textContent = "Log a QSO to begin building your location view.";
-    mapStatus.textContent = "No QSO entries";
+    mapEmpty.querySelector("small").textContent = "Add a contact with a locator or location.";
+    mapStatus.textContent = "No contacts";
     renderContactList([]);
     renderUnplaced([], 0);
     return;

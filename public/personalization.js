@@ -116,14 +116,14 @@ export function detectMilestones(previousQsos, qso) {
     milestones.push({
       kind: "band",
       title: `First contact on ${band}`,
-      detail: "A new band joins the log.",
+      detail: "",
     });
   }
   if (country && !previous.some((entry) => normalized(entry.country) === country)) {
     milestones.push({
       kind: "country",
       title: `New country: ${text(qso.country)}`,
-      detail: "Your logged reach just grew.",
+      detail: "",
     });
   }
   if (province && !previous.some((entry) =>
@@ -133,21 +133,21 @@ export function detectMilestones(previousQsos, qso) {
     milestones.push({
       kind: "province",
       title: `New province or state: ${text(qso.province)}`,
-      detail: "Another region is on the air.",
+      detail: "",
     });
   }
   if (callsign && !previous.some((entry) => normalized(entry.callsign) === callsign)) {
     milestones.push({
       kind: "operator",
       title: `First contact with ${callsign}`,
-      detail: "A new operator has been added to your history.",
+      detail: "",
     });
   }
   if (previous.length + 1 === 100) {
     milestones.push({
       kind: "hundred",
       title: "100 contacts logged",
-      detail: "A century of contacts, one check-in at a time.",
+      detail: "",
     });
   }
   if (qso.netSessionId) {
@@ -156,7 +156,7 @@ export function detectMilestones(previousQsos, qso) {
       milestones.push({
         kind: "net",
         title: `${IMPORTANT_NET_SIZE} check-ins in this Net`,
-        detail: "A strong session is in the books.",
+        detail: "",
       });
     }
   }
@@ -164,17 +164,8 @@ export function detectMilestones(previousQsos, qso) {
 }
 
 export function variedSuccessMessage(qso) {
-  const messages = [
-    "Contact logged. The next station is ready.",
-    "Checked in and stored locally.",
-    "Another signal in the logbook.",
-    "That one is in the books.",
-  ];
-  const seed = `${qso.callsign || ""}${qso.occurredAt || ""}`;
-  const index = [...seed].reduce((total, character) => total + character.charCodeAt(0), 0)
-    % messages.length;
   const subject = text(qso.callsign) || "Timestamp";
-  return `${subject} — ${messages[index]}`;
+  return `${subject} — contact saved`;
 }
 
 function localDayKey(value) {
