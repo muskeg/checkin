@@ -5,4 +5,4 @@ metadata:
 data:
   PORT: "3000"
   DATA_FILE: /app/data/checkin.json
-  CALLSIGNS_API_BASE: https://callsigns.k8s.muskegg.com/api/
+  CALLSIGNS_API_BASE: http://canada-callsigns.callsigns.svc.cluster.local/api/

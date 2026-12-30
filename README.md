@@ -104,7 +104,9 @@ docker build -t ghcr.io/muskeg/checkin:local .
 The Kustomize deployment creates a dedicated namespace, a single-replica
 deployment, a persistent volume claim, a `ConfigMap`, and a `ClusterIP`
 service. The JSON database requires a single writer, so the deployment uses a
-`Recreate` rollout strategy and a `ReadWriteOnce` volume.
+`Recreate` rollout strategy and a `ReadWriteOnce` volume. Callsign requests use
+the cluster-local `canada-callsigns` service to avoid routing pod traffic
+through the public ingress.
 
 ```bash
 kubectl apply -k deploy/kubernetes
